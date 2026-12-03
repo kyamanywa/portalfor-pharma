@@ -2206,11 +2206,20 @@ def qa_dashboard(request):
     # Pending Line Clearance approvals — operator submitted, awaiting QA sign-off
     from django.db.models import Q
     from workflow.line_clearance_items import LINE_CLEARANCE_CONFIG
-    pending_lc_approvals = BatchPhaseExecution.objects.filter(
+    pending_lc_candidates = BatchPhaseExecution.objects.filter(
         Q(beginning_lc_status='operator_filled') | Q(ending_lc_status='operator_filled'),
         status__in=('pending', 'in_progress'),
         phase__phase_name__in=LINE_CLEARANCE_CONFIG.keys(),
     ).select_related('bmr', 'bmr__product', 'phase').order_by('-bmr__created_date')[:50]
+
+    # Only expose LC approval actions for the batch's current workflow phase.
+    # A legacy/stale future phase can still contain operator_filled LC data;
+    # without this check it appears in QA as if packaging is ready early.
+    pending_lc_approvals = [
+        lc for lc in pending_lc_candidates
+        if (current := WorkflowService.get_current_phase(lc.bmr))
+        and current.id == lc.id
+    ]
 
     # Pending process form QA signing — per-section items awaiting QA signatures
     # Build a list of { phase_execution, section_key, section_label } for each section pending QA

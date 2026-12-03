@@ -1464,6 +1464,8 @@ def phase_form_view(request, phase_execution_id):
     bmr = phase_execution.bmr
     product = bmr.product
     phase_name = phase_execution.phase.phase_name
+    current_workflow_phase = WorkflowService.get_current_phase(bmr)
+    phase_is_current = bool(current_workflow_phase and current_workflow_phase.id == phase_execution.id)
     product_snapshot = bmr.product_configuration_snapshot or {}
     snapshot_product_type = product_snapshot.get('product_type') or product.product_type
     snapshot_capsule_type = product_snapshot.get('capsule_type') or getattr(product, 'capsule_type', 'normal') or 'normal'
@@ -1486,6 +1488,16 @@ def phase_form_view(request, phase_execution_id):
         messages.warning(
             request,
             'This phase is read-only because a later production phase is already active.'
+        )
+        return redirect('dashboards:phase_form', phase_execution_id=phase_execution.id)
+
+    # A direct URL must not activate a future phase's forms.  Historical and
+    # future phase records remain viewable, but only the current workflow phase
+    # may accept submissions or show operational controls.
+    if not phase_is_current and request.method == 'POST':
+        messages.warning(
+            request,
+            'This phase is not the current workflow phase and is read-only.'
         )
         return redirect('dashboards:phase_form', phase_execution_id=phase_execution.id)
 
@@ -6407,6 +6419,8 @@ def phase_form_view(request, phase_execution_id):
     elif later_phase_active:
         # Preserve the completed dispensing record for viewing/audit, while
         # preventing it from appearing as the active editable phase.
+        edit_mode = 'view'
+    elif not phase_is_current:
         edit_mode = 'view'
 
     # Pre-compute once; used in context and capsule_filling_ipqc_cfg
