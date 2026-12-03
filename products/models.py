@@ -993,6 +993,25 @@ class Product(models.Model):
     
     def save(self, *args, **kwargs):
         from workflow.constants import is_tablet, is_capsule, is_ointment, PRODUCT_TYPES
+
+        if self.pk:
+            from django.apps import apps
+            from django.core.exceptions import ValidationError
+            BMR = apps.get_model('bmr', 'BMR')
+            old_product = type(self).objects.filter(pk=self.pk).values(
+                'product_type', 'tablet_type', 'capsule_type', 'coating_type'
+            ).first()
+            routing_fields = ('product_type', 'tablet_type', 'capsule_type', 'coating_type')
+            changed = old_product and any(
+                old_product[field] != getattr(self, field) for field in routing_fields
+            )
+            if changed and BMR.objects.filter(
+                product_id=self.pk,
+                status__in=('submitted', 'approved', 'in_production'),
+            ).exists():
+                raise ValidationError(
+                    'Product routing cannot change while an approved or active BMR exists.'
+                )
         
         # Clear tablet-specific fields if product is not a tablet
         if self.product_type != PRODUCT_TYPES['TABLET']:

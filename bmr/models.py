@@ -160,6 +160,11 @@ class BMR(models.Model):
         help_text="Enter the expiry date for this batch"
     )
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    product_configuration_snapshot = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text='Product routing configuration captured when this BMR was created.',
+    )
     template = models.ForeignKey(
         BMRTemplate,
         on_delete=models.SET_NULL,
@@ -277,6 +282,14 @@ class BMR(models.Model):
 
         if not self.bmr_number:
             self.bmr_number = self.generate_unique_bmr_number()
+
+        if is_new and not self.product_configuration_snapshot:
+            self.product_configuration_snapshot = {
+                'product_type': self.product.product_type,
+                'tablet_type': self.product.tablet_type,
+                'capsule_type': self.product.capsule_type,
+                'coating_type': self.product.coating_type,
+            }
         
         # Save the BMR first
         super().save(*args, **kwargs)

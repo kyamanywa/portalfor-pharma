@@ -77,6 +77,18 @@ AUTHENTICATION_BACKENDS = ['django.contrib.auth.backends.ModelBackend']
 if 'axes' in INSTALLED_APPS:
     AUTHENTICATION_BACKENDS.insert(0, 'axes.backends.AxesStandaloneBackend')
 
+# django-axes security configuration.
+#
+# Keep the failure counter scoped to the username *and* IP combination.  The
+# axes default is to lock by IP, which means a few mistyped passwords for one
+# account can lock every account when running locally behind 127.0.0.1 (or
+# behind a shared proxy in production).
+if 'axes' in INSTALLED_APPS:
+    AXES_FAILURE_LIMIT = 5
+    AXES_COOLOFF_TIME = 1  # hours
+    AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+    AXES_RESET_ON_SUCCESS = True
+
 # Add OTP middleware only if django_otp is available
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',

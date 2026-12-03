@@ -1464,6 +1464,9 @@ def phase_form_view(request, phase_execution_id):
     bmr = phase_execution.bmr
     product = bmr.product
     phase_name = phase_execution.phase.phase_name
+    product_snapshot = bmr.product_configuration_snapshot or {}
+    snapshot_product_type = product_snapshot.get('product_type') or product.product_type
+    snapshot_capsule_type = product_snapshot.get('capsule_type') or getattr(product, 'capsule_type', 'normal') or 'normal'
     document_mode = request.GET.get('document', '1') != '0'
     force_print_mode = request.GET.get('print', '').lower() in ('1', 'true', 'yes')
     download_pdf = request.GET.get('download', '').lower() == 'pdf'
@@ -1540,10 +1543,9 @@ def phase_form_view(request, phase_execution_id):
     # ── CAPSULE UG: auto-mark / auto-clear IPC sections ──
     # For UG capsules at packing phase, IPC pages 33/34/35 are N/A → mark not_applicable.
     # If product was changed back to Normal, clear not_applicable → not_started so operator can refill.
-    _cap_type = getattr(getattr(phase_execution, 'bmr', None), 'product', None)
-    _cap_type = getattr(_cap_type, 'capsule_type', 'normal') or 'normal'
+    _cap_type = snapshot_capsule_type
     _is_capsule_pack = (
-        is_capsule(getattr(product, 'product_type', ''))
+        is_capsule(snapshot_product_type)
         and phase_name in ('blister_packing', 'bulk_packing')
     )
     _is_ug_pack = _is_capsule_pack and _cap_type == 'ug'
@@ -1730,11 +1732,31 @@ def phase_form_view(request, phase_execution_id):
         lc_action = request.POST.get('lc_action')
         # Refresh from DB so we pick up any shifts/dates just saved above
         phase_execution.refresh_from_db()
-        phase_data = phase_execution.phase_data or {}
+        # Work on an isolated copy so one LC submission cannot mutate or replace
+        # the opposite section in the model's shared JSON object.
+        phase_data = json.loads(json.dumps(phase_execution.phase_data or {}))
         lc_key = f'{phase_name}_line_clearance'
         
         if lc_key not in phase_data:
             phase_data[lc_key] = {}
+        elif not isinstance(phase_data[lc_key], dict):
+            phase_data[lc_key] = {}
+
+        # Batches created before a tablet route change may keep their beginning
+        # LC under the former packing prefix. Migrate those values into the
+        # active prefix without deleting the original audit data.
+        route_aliases = {
+            'bulk_packing': 'blister_packing',
+            'blister_packing': 'bulk_packing',
+        }
+        legacy_prefix = route_aliases.get(phase_name)
+        legacy_data = phase_data.get(f'{legacy_prefix}_line_clearance', {}) if legacy_prefix else {}
+        if isinstance(legacy_data, dict):
+            active_prefix = lc_template_prefix
+            for key, value in legacy_data.items():
+                if key.startswith(f'{legacy_prefix}_'):
+                    active_key = f'{active_prefix}_{key[len(legacy_prefix) + 1:]}'
+                    phase_data[lc_key].setdefault(active_key, value)
         
         # Determine if beginning or ending LC
         is_beginning = 'beginning' in lc_action
@@ -1743,13 +1765,27 @@ def phase_form_view(request, phase_execution_id):
         # Collect LC form data from POST
         # Use template prefix (e.g. 'dispensing') not DB phase name ('material_dispensing')
         lc_form_data = {}
-        prefix = f'{lc_template_prefix}_{section}_'
+        prefixes = {f'{lc_template_prefix}_{section}_'}
+        if phase_name in ('bulk_packing', 'blister_packing'):
+            prefixes.add(f'{phase_name}_{section}_')
         for key, val in request.POST.items():
-            if key.startswith(prefix):
+            if any(key.startswith(prefix) for prefix in prefixes):
                 lc_form_data[key] = val
+
+        # Keep the two LC sections independent. The submitted section may be
+        # updated, but the other section must remain byte-for-byte intact.
+        opposite_section = 'ending' if is_beginning else 'beginning'
+        opposite_prefixes = {f'{lc_template_prefix}_{opposite_section}_'}
+        if phase_name in ('bulk_packing', 'blister_packing'):
+            opposite_prefixes.add(f'{phase_name}_{opposite_section}_')
+        opposite_values = {
+            key: value for key, value in phase_data[lc_key].items()
+            if any(key.startswith(prefix) for prefix in opposite_prefixes)
+        }
         
         if lc_form_data:
             phase_data[lc_key].update(lc_form_data)
+        phase_data[lc_key].update(opposite_values)
         
         # Also save shift if present in POST (it's in the page header inside the form)
         shift_field = f'{lc_template_prefix}_shift'
@@ -6341,6 +6377,16 @@ def phase_form_view(request, phase_execution_id):
             if _k == 'bulk_packing_line_clearance':
                 packing_lc_phase = 'bulk_packing'
 
+    # Render legacy blister LC values under the active bulk route after a
+    # tablet type change, while retaining the original stored namespace.
+    if packing_lc_phase == 'bulk_packing':
+        for _key, _value in list(lc_data.items()):
+            if _key.startswith('blister_packing_'):
+                lc_data.setdefault(
+                    f'bulk_packing_{_key[len("blister_packing_"):]}',
+                    _value,
+                )
+
     # Fetch each major phase execution by name so the template can always access
     # their phase_data regardless of which phase the current operator is on.
     _compression_execution = BatchPhaseExecution.objects.filter(
@@ -6367,6 +6413,17 @@ def phase_form_view(request, phase_execution_id):
     _cf_ipqc_st = get_capsule_filling_section_statuses(existing_data)
 
     # Prepare context
+    _secondary_execution = _phase_exec_dict.get('secondary_packaging')
+    _sec_fp_recon_unlocked = bool(
+        _secondary_execution
+        and _secondary_execution.beginning_lc_status == 'qa_approved'
+        and _secondary_execution.ending_lc_status == 'qa_approved'
+        and all_secondary_sections_complete(
+            existing_data,
+            product_type=getattr(product, 'product_type', None),
+        )
+    )
+
     context = {
         'phase_execution': phase_execution,
         'phase_executions': _phase_exec_dict,
@@ -6528,6 +6585,7 @@ def phase_form_view(request, phase_execution_id):
         'SECONDARY_SECTIONS': SECONDARY_SECTIONS,
         'all_secondary_sections_complete': all_secondary_sections_complete(existing_data, product_type=getattr(product, 'product_type', None)),
         'secondary_sections_data': existing_data.get('secondary_sections', {}),
+        'sec_fp_recon_unlocked': _sec_fp_recon_unlocked,
         # Ointment mixing sections
         'mixing_section_statuses': get_mixing_section_statuses(existing_data),
         'MIXING_SECTIONS': MIXING_SECTIONS,
@@ -6610,7 +6668,7 @@ def phase_form_view(request, phase_execution_id):
     context.update(_build_product_content_context(product))
 
     # ── Template routing by product type ────────────────────────────────────
-    product_type = getattr(product, 'product_type', None)
+    product_type = snapshot_product_type
     coating_type = getattr(product, 'coating_type', '')
     if product_type == 'ointment':
         return render(request, 'bmr/bmr_ointment.html', context)

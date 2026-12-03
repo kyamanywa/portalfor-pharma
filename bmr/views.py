@@ -13,6 +13,7 @@ from django.conf import settings
 import logging
 import os
 import re
+from html import escape as html_escape, unescape as html_unescape
 from io import BytesIO
 
 logger = logging.getLogger(__name__)
@@ -118,6 +119,12 @@ def _sanitize_pdf_html(html, use_weasyprint=True):
     """
     # Always remove JavaScript
     html = re.sub(r'(?is)<script[^>]*>.*?</script>', '', html)
+
+    # PDF engines do not consistently print the current value of HTML form
+    # controls.  The web document is intentionally interactive, so convert
+    # controls to plain text only in the rendered PDF copy.  This does not
+    # touch the database or the normal browser view.
+    html = _replace_pdf_form_controls(html)
     
     if use_weasyprint:
         # For WeasyPrint: minimal sanitization
@@ -154,6 +161,51 @@ def _sanitize_pdf_html(html, use_weasyprint=True):
         html = re.sub(r'(?is)<input([^>]*type=["\']radio["\'][^>]*)>', _replace_radio_weasy, html)
     
     return html
+
+
+def _replace_pdf_form_controls(html):
+    """Replace interactive controls with deterministic, printable text.
+
+    We render the saved value rather than asking WeasyPrint/xhtml2pdf to
+    reproduce browser form-control state.  The conversion is deliberately
+    limited to already-rendered HTML and is used only by PDF export.
+    """
+    value_class = ' class="pdf-form-value"'
+
+    def attr(tag, name):
+        match = re.search(r'\b' + re.escape(name) + r'\s*=\s*(["\'])(.*?)\1', tag, re.IGNORECASE | re.DOTALL)
+        return html_unescape(match.group(2)) if match else ''
+
+    def printable(value):
+        value = html_escape(str(value or ''), quote=False)
+        return value if value.strip() else '&nbsp;'
+
+    def replace_textarea(match):
+        return f'<span{value_class}>{printable(html_unescape(match.group(1)))}</span>'
+
+    html = re.sub(r'(?is)<textarea\b[^>]*>(.*?)</textarea\s*>', replace_textarea, html)
+
+    def replace_select(match):
+        body = match.group(1)
+        selected = re.search(r'(?is)<option\b[^>]*\bselected\b[^>]*>(.*?)</option\s*>', body)
+        if not selected:
+            selected = re.search(r'(?is)<option\b[^>]*>(.*?)</option\s*>', body)
+        value = re.sub(r'(?is)<[^>]+>', '', selected.group(1)) if selected else ''
+        return f'<span{value_class}>{printable(html_unescape(value))}</span>'
+
+    html = re.sub(r'(?is)<select\b[^>]*>(.*?)</select\s*>', replace_select, html)
+
+    def replace_input(match):
+        tag = match.group(0)
+        input_type = attr(tag, 'type').lower() or 'text'
+        if input_type in {'hidden', 'submit', 'button', 'reset', 'file'}:
+            return ''
+        if input_type in {'checkbox', 'radio'}:
+            marker = '[x]' if re.search(r'\bchecked\b', tag, re.IGNORECASE) else '[ ]'
+            return f'<span{value_class}>{marker}</span>'
+        return f'<span{value_class}>{printable(attr(tag, "value"))}</span>'
+
+    return re.sub(r'(?is)<input\b[^>]*>', replace_input, html)
 
 
 def _try_render_pdf(template_name, context, request, filename):
@@ -204,6 +256,9 @@ def _try_render_pdf(template_name, context, request, filename):
                     .no-print {
                         display: none !important;
                     }
+                    .pdf-form-value {
+                        white-space: pre-wrap;
+                    }
                 ''')
             ]
         )
@@ -225,11 +280,11 @@ def _try_render_pdf(template_name, context, request, filename):
             pdf = pisa.CreatePDF(html_string, dest=response, link_callback=_pdf_link_callback, encoding='utf-8')
             if pdf.err:
                 logger.error('PDF render had errors for BMR template: %s', filename)
-                return _build_basic_bmr_pdf(context, filename)
+                return None
             return response
         except Exception as e:
             logger.exception('PDF render failed: %s', str(e))
-            return _build_basic_bmr_pdf(context, filename)
+            return None
             
     except Exception as e:
         logger.exception('WeasyPrint PDF generation failed: %s', str(e))
@@ -241,10 +296,11 @@ def _try_render_pdf(template_name, context, request, filename):
             response['Content-Disposition'] = f'attachment; filename="{filename}"'
             pdf = pisa.CreatePDF(html_string, dest=response, link_callback=_pdf_link_callback, encoding='utf-8')
             if pdf.err:
-                return _build_basic_bmr_pdf(context, filename)
+                return None
             return response
         except Exception:
-            return _build_basic_bmr_pdf(context, filename)
+            logger.exception('All PDF renderers failed for: %s', filename)
+            return None
 
 
 @login_required
@@ -880,6 +936,16 @@ def bmr_detail_view(request, bmr_id):
     _phase_exec_dict = {pe.phase.phase_name: pe for pe in phase_executions}
     _mix_process_data = combined_data.get('mixing_sections', {}).get('mix_process', {})
     _mix_qa_ipc_data = combined_data.get('mixing_sections', {}).get('mix_qa_ipc', {})
+    _secondary_execution = _phase_exec_dict.get('secondary_packaging')
+    _sec_fp_recon_unlocked = bool(
+        _secondary_execution
+        and _secondary_execution.beginning_lc_status == 'qa_approved'
+        and _secondary_execution.ending_lc_status == 'qa_approved'
+        and all_secondary_sections_complete(
+            combined_data,
+            product_type=getattr(bmr.product, 'product_type', None),
+        )
+    )
 
     # ── Template routing by product type ──────────────────────────────────────
     # Tablets (coated and uncoated) → bmr_detail_new.html
@@ -1011,6 +1077,7 @@ def bmr_detail_view(request, bmr_id):
         'today_str': timezone.now().strftime('%Y-%m-%d'),
         # Secondary Packaging sections (Pages 21-28)
         'secondary_sections_data': combined_data.get('secondary_sections', {}),
+        'sec_fp_recon_unlocked': _sec_fp_recon_unlocked,
         'secondary_section_statuses': get_secondary_section_statuses(combined_data),
         'SECONDARY_SECTIONS': SECONDARY_SECTIONS,
         'all_secondary_sections_complete': all_secondary_sections_complete(combined_data),

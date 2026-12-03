@@ -53,17 +53,21 @@ class WorkflowService:
         """Initialize workflow phases for a BMR using the new template system"""
         try:
             # Determine which template to use based on product type and tablet type
-            product_type = bmr.product.product_type
+            snapshot = bmr.product_configuration_snapshot or {}
+            product_type = snapshot.get('product_type') or bmr.product.product_type
+            tablet_type = snapshot.get('tablet_type') or getattr(bmr.product, 'tablet_type', TABLET_TYPES['NORMAL'])
+            capsule_type = snapshot.get('capsule_type') or getattr(bmr.product, 'capsule_type', 'normal') or 'normal'
+            coating_type = snapshot.get('coating_type') or getattr(bmr.product, 'coating_type', '')
+            tablet_like = product_type == PRODUCT_TYPES['TABLET']
+            capsule_like = product_type == PRODUCT_TYPES['CAPSULE']
             
             # Handle tablet type differentiation (use DB-driven product tags when available)
-            if product_is_tablet_like(bmr.product):
-                tablet_type = getattr(bmr.product, 'tablet_type', TABLET_TYPES['NORMAL'])
+            if tablet_like:
                 if is_tablet_type_2(tablet_type):
                     template_product_type = 'tablet_type_2'
                 else:
                     template_product_type = PRODUCT_TYPES['TABLET']
-            elif product_is_capsule_like(bmr.product):
-                capsule_type = getattr(bmr.product, 'capsule_type', 'normal') or 'normal'
+            elif capsule_like:
                 if capsule_type == 'ug':
                     template_product_type = 'capsule_ug'
                 else:
@@ -88,24 +92,23 @@ class WorkflowService:
             filtered_phases = []
             for template_phase in template_phases:
                 # COATING LOGIC: Skip coating phase for uncoated tablets
-                if product_is_tablet_like(bmr.product) and template_phase.phase_name == PHASE_NAMES['COATING']:
-                    if not product_requires_coating(bmr.product):
+                if tablet_like and template_phase.phase_name == PHASE_NAMES['COATING']:
+                    if coating_type != 'coated':
                         logger.info(f"Skipping coating phase for uncoated tablet: {bmr.product.product_name}")
                         continue  # Skip this phase
                     else:
                         logger.info(f"Including coating phase for coated tablet: {bmr.product.product_name}")
                 
                 # POST-COATING SORTING LOGIC: Skip for uncoated tablets (only needed after coating)
-                if product_is_tablet_like(bmr.product) and template_phase.phase_name == PHASE_NAMES['POST_COATING_SORTING']:
-                    if not product_requires_coating(bmr.product):
+                if tablet_like and template_phase.phase_name == PHASE_NAMES['POST_COATING_SORTING']:
+                    if coating_type != 'coated':
                         logger.info(f"Skipping post_coating_sorting for uncoated tablet: {bmr.product.product_name}")
                         continue
                     else:
                         logger.info(f"Including post_coating_sorting for coated tablet: {bmr.product.product_name}")
                 
                 # PACKING LOGIC: Skip wrong packing phase for tablet types
-                if product_is_tablet_like(bmr.product) and template_phase.phase_name in [PHASE_NAMES['BLISTER_PACKING'], PHASE_NAMES['BULK_PACKING']]:
-                    tablet_type = getattr(bmr.product, 'tablet_type', TABLET_TYPES['NORMAL']) or TABLET_TYPES['NORMAL']
+                if tablet_like and template_phase.phase_name in [PHASE_NAMES['BLISTER_PACKING'], PHASE_NAMES['BULK_PACKING']]:
                     if is_tablet_type_2(tablet_type) and template_phase.phase_name == PHASE_NAMES['BLISTER_PACKING']:
                         logger.info(f"Skipping blister_packing for tablet_2: {bmr.product.product_name}")
                         continue  # Skip blister packing for tablet_2
