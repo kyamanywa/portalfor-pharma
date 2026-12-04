@@ -2502,10 +2502,11 @@
     <!-- PAGE 8: DISPENSING LINE CLEARANCE -->
     {% if edit_mode == 'dispensing' and phase_execution.status != 'in_progress' %}<div id="edit-section"></div>{% endif %}
     {% if phase_execution.process_signing_status == 'qa_signed' or dispensing_data.qa_sign %}
-    {% if edit_mode == 'dispensing' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}
+    {% if dispensing_edit_mode == 'dispensing' and has_line_clearance or dispensing_edit_mode == 'qa' and has_line_clearance %}
     <form method="POST" action="" id="dispensingLCForm">
         {% csrf_token %}
     {% endif %}
+    {% with phase_execution=dispensing_execution edit_mode=dispensing_edit_mode %}
     <div class="bmr-page" style="margin-bottom: 30px; border: 2px solid #000; page-break-after: always; padding: 20px; position: relative;">
 
         <!-- Edit mode alert banners (no-print) -->
@@ -2911,7 +2912,7 @@
         {% endif %}
 
     </div>
-    {% if edit_mode == 'dispensing' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}
+    {% if dispensing_edit_mode == 'dispensing' and has_line_clearance or dispensing_edit_mode == 'qa' and has_line_clearance %}
     </form>
     {% endif %}
     {% else %}{# process_signing_status != qa_signed - LC locked #}
@@ -2925,6 +2926,7 @@
         {% endif %}
     </div>
     {% endif %}{# end process_signing_status gate #}
+    {% endwith %}
 
     <!-- PAGE 9: GRANULATION / MIXING -->
     <div class="bmr-page" style="margin-bottom: 30px; border: 2px solid #000; page-break-after: always; padding: 20px; position: relative;">
@@ -14730,6 +14732,7 @@
     <form method="POST" action="" id="packingLCForm">
         {% csrf_token %}
     {% endif %}
+    {% with phase_execution=packing_execution edit_mode=packing_edit_mode %}
     <div class="bmr-page" style="margin-bottom: 30px; border: 2px solid #000; page-break-after: always; padding: 20px; position: relative;">
 
         <!-- Edit mode alert banners (no-print) -->
@@ -15171,6 +15174,7 @@
     {% if edit_mode == 'blister_packing' and has_line_clearance or edit_mode == 'bulk_packing' and has_line_clearance %}
     </form>
     {% endif %}
+    {% endwith %}
 
     <!-- PAGE 43: PACKING PROCESS AND INSTRUCTIONS -->
     <div class="bmr-page" style="margin-bottom: 30px; border: 2px solid #000; page-break-after: always; padding: 20px; position: relative;">

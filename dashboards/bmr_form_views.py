@@ -1464,8 +1464,6 @@ def phase_form_view(request, phase_execution_id):
     bmr = phase_execution.bmr
     product = bmr.product
     phase_name = phase_execution.phase.phase_name
-    current_workflow_phase = WorkflowService.get_eligible_phase(bmr)
-    phase_is_current = bool(current_workflow_phase and current_workflow_phase.id == phase_execution.id)
     product_snapshot = bmr.product_configuration_snapshot or {}
     snapshot_product_type = product_snapshot.get('product_type') or product.product_type
     snapshot_capsule_type = product_snapshot.get('capsule_type') or getattr(product, 'capsule_type', 'normal') or 'normal'
@@ -1488,16 +1486,6 @@ def phase_form_view(request, phase_execution_id):
         messages.warning(
             request,
             'This phase is read-only because a later production phase is already active.'
-        )
-        return redirect('dashboards:phase_form', phase_execution_id=phase_execution.id)
-
-    # A direct URL must not activate a future phase's forms.  Historical and
-    # future phase records remain viewable, but only the current workflow phase
-    # may accept submissions or show operational controls.
-    if not phase_is_current and request.method == 'POST':
-        messages.warning(
-            request,
-            'This phase is not the current workflow phase and is read-only.'
         )
         return redirect('dashboards:phase_form', phase_execution_id=phase_execution.id)
 
@@ -6413,6 +6401,8 @@ def phase_form_view(request, phase_execution_id):
     _coating_execution = BatchPhaseExecution.objects.filter(
         bmr=bmr, phase__phase_name='coating'
     ).first()
+    _dispensing_execution = _phase_exec_dict.get('material_dispensing')
+    _packing_execution = _phase_exec_dict.get(packing_lc_phase)
 
     if force_print_mode:
         edit_mode = 'print'
@@ -6420,8 +6410,12 @@ def phase_form_view(request, phase_execution_id):
         # Preserve the completed dispensing record for viewing/audit, while
         # preventing it from appearing as the active editable phase.
         edit_mode = 'view'
-    elif not phase_is_current:
-        edit_mode = 'view'
+
+    # The document contains every phase page, but only the selected phase may
+    # expose editable line-clearance controls.  Keep each LC page on its own
+    # mode so a QA status from one phase cannot activate another page.
+    _dispensing_edit_mode = edit_mode if phase_name == 'material_dispensing' else 'view'
+    _packing_edit_mode = edit_mode if phase_name in ('blister_packing', 'bulk_packing') else 'view'
 
     # Pre-compute once; used in context and capsule_filling_ipqc_cfg
     _cf_ipqc_st = get_capsule_filling_section_statuses(existing_data)
@@ -6447,6 +6441,13 @@ def phase_form_view(request, phase_execution_id):
         'granulation_execution': _granulation_execution,
         'blending_execution': _blending_execution,
         'coating_execution': _coating_execution,
+        # Each line-clearance page must read its own phase status.  The
+        # selected phase_execution is not safe to reuse for every page in the
+        # all-pages BMR document.
+        'dispensing_execution': _dispensing_execution,
+        'packing_execution': _packing_execution,
+        'dispensing_edit_mode': _dispensing_edit_mode,
+        'packing_edit_mode': _packing_edit_mode,
         'bmr': bmr,
         'product': product,
         'ingredient_table': ingredient_table,

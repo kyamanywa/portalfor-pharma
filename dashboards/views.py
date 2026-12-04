@@ -2212,14 +2212,7 @@ def qa_dashboard(request):
         phase__phase_name__in=LINE_CLEARANCE_CONFIG.keys(),
     ).select_related('bmr', 'bmr__product', 'phase').order_by('-bmr__created_date')[:50]
 
-    # Only expose LC approval actions for the batch's current workflow phase.
-    # A legacy/stale future phase can still contain operator_filled LC data;
-    # without this check it appears in QA as if packaging is ready early.
-    pending_lc_approvals = [
-        lc for lc in pending_lc_candidates
-        if (current := WorkflowService.get_eligible_phase(lc.bmr))
-        and current.id == lc.id
-    ]
+    pending_lc_approvals = list(pending_lc_candidates)
 
     # Pending process form QA signing — per-section items awaiting QA signatures
     # Build a list of { phase_execution, section_key, section_label } for each section pending QA
