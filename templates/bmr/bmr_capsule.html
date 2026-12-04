@@ -6438,7 +6438,7 @@ function cfBtCalcTotals() {
 </div>{# end bmr-document #}
 
 {# -- Auto-scroll target: emit a meta tag pointing to the first actionable section -- #}
-{% if edit_mode == 'qa' and phase_name == 'material_dispensing' %}
+{% if dispensing_edit_mode == 'qa' %}
     {# QA on dispensing phase: scroll to first section needing QA approval #}
     {% if phase_execution.process_signing_status == 'operator_filled' %}
         <meta name="cap-scroll-target" content="cap-disp-sheets">

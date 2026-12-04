@@ -20148,7 +20148,7 @@
             }
         }
 
-        {% if edit_mode == 'qa' %}
+        {% if user_role == 'qa' and edit_mode != 'view' and edit_mode != 'print' %}
         // QA mode: scroll to the first pending QA action element on the page.
         // QA actions appear in two forms:
         //   (a) <button name="action" value="qa_..."> or <button name="lc_action" value="qa_...">
