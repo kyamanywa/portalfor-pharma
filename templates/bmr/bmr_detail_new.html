@@ -2510,7 +2510,7 @@
     <div class="bmr-page" style="margin-bottom: 30px; border: 2px solid #000; page-break-after: always; padding: 20px; position: relative;">
 
         <!-- Edit mode alert banners (no-print) -->
-        {% if edit_mode == 'dispensing' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}
+        {% if dispensing_edit_mode == 'dispensing' and has_line_clearance or dispensing_edit_mode == 'qa' and has_line_clearance %}
             {% if user_role != 'qa' %}
                 {% if phase_execution.beginning_lc_status == 'not_started' %}
                 <div class="alert alert-warning no-print" style="margin-bottom: 10px;">
@@ -2750,7 +2750,7 @@
         </table>
 
         <!-- LC Submit / QA Approve buttons (inline, no-print) -->
-        {% if edit_mode == 'dispensing' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}
+        {% if dispensing_edit_mode == 'dispensing' and has_line_clearance or dispensing_edit_mode == 'qa' and has_line_clearance %}
         <div class="no-print" style="margin-top: 10px; margin-bottom: 15px;">
             {% if user_role != 'qa' and phase_execution.beginning_lc_status == 'not_started' %}
             <div class="d-flex gap-2 justify-content-end">
@@ -2886,7 +2886,7 @@
         </table>
 
         <!-- Ending LC Submit / QA Approve buttons -->
-        {% if edit_mode == 'dispensing' and has_line_clearance and phase_execution.status == 'in_progress' and phase_execution.template_section_completed or edit_mode == 'qa' and has_line_clearance and phase_execution.status == 'in_progress' and phase_execution.template_section_completed %}
+        {% if dispensing_edit_mode == 'dispensing' and has_line_clearance and phase_execution.status == 'in_progress' and phase_execution.template_section_completed or dispensing_edit_mode == 'qa' and has_line_clearance and phase_execution.status == 'in_progress' and phase_execution.template_section_completed %}
         <div class="no-print" style="margin-top: 10px;">
             {% if user_role != 'qa' and phase_execution.ending_lc_status == 'not_started' %}
             <div class="d-flex gap-2 justify-content-end">
@@ -2917,7 +2917,7 @@
     {% endif %}
     {% else %}{# process_signing_status != qa_signed - LC locked #}
     <div class="bmr-page" style="margin-bottom: 30px; border: 2px solid #000; page-break-after: always; padding: 20px; position: relative;">
-        {% if edit_mode == 'dispensing' or edit_mode == 'qa' and phase_name == 'material_dispensing' %}
+        {% if dispensing_edit_mode == 'dispensing' or dispensing_edit_mode == 'qa' %}
         <div class="alert alert-secondary no-print" style="margin:40px 20px;text-align:center;">
             <i class="fas fa-lock me-2" style="font-size:24px;"></i><br>
             <strong>DISPENSING LINE CLEARANCE - LOCKED</strong><br>

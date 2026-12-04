@@ -905,8 +905,8 @@
     </table>
     {% if phase_executions.material_dispensing.process_signing_status == 'qa_signed' or phase_executions.material_dispensing.status == 'completed' %}
     {% with disp_lc=phase_executions.material_dispensing %}
-    {% if edit_mode == 'dispensing' and has_line_clearance or edit_mode == 'qa' and phase_name == 'material_dispensing' and has_line_clearance %}<form method="POST" action="" id="dispensingLCForm">{% csrf_token %}{% endif %}
-    {% if edit_mode == 'dispensing' and has_line_clearance or edit_mode == 'qa' and phase_name == 'material_dispensing' and has_line_clearance %}
+    {% if edit_mode == 'dispensing' and has_line_clearance or dispensing_edit_mode == 'qa' and has_line_clearance %}<form method="POST" action="" id="dispensingLCForm">{% csrf_token %}{% endif %}
+    {% if edit_mode == 'dispensing' and has_line_clearance or dispensing_edit_mode == 'qa' and has_line_clearance %}
         {% if user_role != 'qa' %}
             {% if disp_lc.beginning_lc_status == 'not_started' %}
             <div class="alert alert-warning no-print" style="margin-bottom:8px;"><i class="fas fa-clipboard-check me-2"></i><strong>BEGINNING LINE CLEARANCE:</strong> Fill the checklist items, sign your columns, then click <strong>Submit to QA</strong>.</div>
@@ -957,16 +957,16 @@
                 <span style="font-size:11px;">{% lc_value lc_data 'dispensing' 'beginning' forloop.counter 'supervisor' %}</span>{% lc_value lc_data 'dispensing' 'beginning' forloop.counter 'supervisor_date' as sp_date %}{% if sp_date %}<br><small>{{ sp_date }}</small>{% endif %}
                 {% endif %}
             </td>
-            <td style="border:1px solid #000;padding:4px;vertical-align:top;{% if edit_mode == 'dispensing' and user_role == 'qa' and disp_lc.beginning_lc_status == 'operator_filled' or edit_mode == 'qa' and phase_name == 'material_dispensing' and user_role == 'qa' and disp_lc.beginning_lc_status == 'operator_filled' %}background:#d4edda;{% endif %}">
-                {% if edit_mode == 'dispensing' and user_role == 'qa' and disp_lc.beginning_lc_status == 'operator_filled' or edit_mode == 'qa' and phase_name == 'material_dispensing' and user_role == 'qa' and disp_lc.beginning_lc_status == 'operator_filled' %}
+            <td style="border:1px solid #000;padding:4px;vertical-align:top;{% if edit_mode == 'dispensing' and user_role == 'qa' and disp_lc.beginning_lc_status == 'operator_filled' or dispensing_edit_mode == 'qa' and disp_lc.beginning_lc_status == 'operator_filled' %}background:#d4edda;{% endif %}">
+                {% if edit_mode == 'dispensing' and user_role == 'qa' and disp_lc.beginning_lc_status == 'operator_filled' or dispensing_edit_mode == 'qa' and disp_lc.beginning_lc_status == 'operator_filled' %}
                 <input type="text" name="dispensing_beginning_item{{ forloop.counter }}_qa" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" placeholder="QA sign" value="{% lc_value lc_data 'dispensing' 'beginning' forloop.counter 'qa' %}">
                 <input type="date" name="dispensing_beginning_item{{ forloop.counter }}_qa_date" style="width:100%;border:1px solid #28a745;padding:2px;font-size:10px;margin-top:2px;background:#d4edda;" value="{% lc_value lc_data 'dispensing' 'beginning' forloop.counter 'qa_date' %}">
                 {% else %}
                 <span style="font-size:11px;">{% lc_value lc_data 'dispensing' 'beginning' forloop.counter 'qa' %}</span>{% lc_value lc_data 'dispensing' 'beginning' forloop.counter 'qa_date' as qa_date %}{% if qa_date %}<br><small>{{ qa_date }}</small>{% endif %}
                 {% endif %}
             </td>
-            <td style="border:1px solid #000;padding:4px;vertical-align:top;{% if edit_mode == 'dispensing' and user_role == 'qa' and disp_lc.beginning_lc_status == 'operator_filled' or edit_mode == 'qa' and phase_name == 'material_dispensing' and user_role == 'qa' and disp_lc.beginning_lc_status == 'operator_filled' %}background:#d4edda;{% endif %}">
-                {% if edit_mode == 'dispensing' and user_role == 'qa' and disp_lc.beginning_lc_status == 'operator_filled' or edit_mode == 'qa' and phase_name == 'material_dispensing' and user_role == 'qa' and disp_lc.beginning_lc_status == 'operator_filled' %}
+            <td style="border:1px solid #000;padding:4px;vertical-align:top;{% if edit_mode == 'dispensing' and user_role == 'qa' and disp_lc.beginning_lc_status == 'operator_filled' or dispensing_edit_mode == 'qa' and disp_lc.beginning_lc_status == 'operator_filled' %}background:#d4edda;{% endif %}">
+                {% if edit_mode == 'dispensing' and user_role == 'qa' and disp_lc.beginning_lc_status == 'operator_filled' or dispensing_edit_mode == 'qa' and disp_lc.beginning_lc_status == 'operator_filled' %}
                 <select name="dispensing_beginning_item{{ forloop.counter }}_status" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;">
                     <option value="">--</option>
                     <option value="ok" {% lc_value lc_data 'dispensing' 'beginning' forloop.counter 'status' as st %}{% if st == 'ok' %}selected{% endif %}>OK</option>
@@ -998,7 +998,7 @@
             <textarea name="dispensing_beginning_remarks" style="width:100%;min-height:35px;border:1px solid #999;padding:4px;font-size:11px;background:#ffffdd;" placeholder="Enter any remarks...">{{ lc_data.dispensing_beginning_remarks|default:'' }}</textarea>
             {% else %}{{ lc_data.dispensing_beginning_remarks|default:"___________________________________________________________________" }}{% endif %}
         </td></tr>
-    {% if edit_mode == 'dispensing' and has_line_clearance %}
+    {% if edit_mode == 'dispensing' and has_line_clearance or dispensing_edit_mode == 'qa' and has_line_clearance %}
     </table>
     <div class="no-print" style="margin:8px 0 12px 0;">
         {% if user_role != 'qa' and disp_lc.beginning_lc_status == 'not_started' %}
@@ -1021,7 +1021,7 @@
         {% endif %}
     </div>
     {% endif %}
-    {% if edit_mode == 'dispensing' and has_line_clearance %}
+    {% if edit_mode == 'dispensing' and has_line_clearance or dispensing_edit_mode == 'qa' and has_line_clearance %}
     <table style="width:100%;border-collapse:collapse;border:2px solid #000;">
         <tr id="cap-disp-end-lc" style="scroll-margin-top:70px;background:#f0f0f0;"><th style="border:2px solid #000;padding:6px;width:40%;">ENDING ACTIVITIES</th><th style="border:2px solid #000;padding:6px;width:15%;">Done by Operator<br>(Sign &amp; Date)</th><th style="border:2px solid #000;padding:6px;width:15%;">Checked by Supervisor<br>(Sign &amp; Date)</th><th style="border:2px solid #000;padding:6px;width:15%;">Verified by QA<br>(Sign &amp; Date)</th><th style="border:2px solid #000;padding:6px;width:15%;">Status</th></tr>
 {% get_phase_lc_items 'dispensing' 'ending' as config_dispensing_end %}
@@ -1045,16 +1045,16 @@
                 <span style="font-size:11px;">{% lc_value lc_data 'dispensing' 'ending' forloop.counter 'supervisor' %}</span>{% lc_value lc_data 'dispensing' 'ending' forloop.counter 'supervisor_date' as esp_date %}{% if esp_date %}<br><small>{{ esp_date }}</small>{% endif %}
                 {% endif %}
             </td>
-            <td style="border:1px solid #000;padding:4px;vertical-align:top;{% if edit_mode == 'dispensing' and user_role == 'qa' and disp_lc.ending_lc_status == 'operator_filled' or edit_mode == 'qa' and phase_name == 'material_dispensing' and user_role == 'qa' and disp_lc.ending_lc_status == 'operator_filled' %}background:#d4edda;{% endif %}">
-                {% if edit_mode == 'dispensing' and user_role == 'qa' and disp_lc.ending_lc_status == 'operator_filled' or edit_mode == 'qa' and phase_name == 'material_dispensing' and user_role == 'qa' and disp_lc.ending_lc_status == 'operator_filled' %}
+            <td style="border:1px solid #000;padding:4px;vertical-align:top;{% if edit_mode == 'dispensing' and user_role == 'qa' and disp_lc.ending_lc_status == 'operator_filled' or dispensing_edit_mode == 'qa' and disp_lc.ending_lc_status == 'operator_filled' %}background:#d4edda;{% endif %}">
+                {% if edit_mode == 'dispensing' and user_role == 'qa' and disp_lc.ending_lc_status == 'operator_filled' or dispensing_edit_mode == 'qa' and disp_lc.ending_lc_status == 'operator_filled' %}
                 <input type="text" name="dispensing_ending_item{{ forloop.counter }}_qa" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" placeholder="QA sign" value="{% lc_value lc_data 'dispensing' 'ending' forloop.counter 'qa' %}">
                 <input type="date" name="dispensing_ending_item{{ forloop.counter }}_qa_date" style="width:100%;border:1px solid #28a745;padding:2px;font-size:10px;margin-top:2px;background:#d4edda;" value="{% lc_value lc_data 'dispensing' 'ending' forloop.counter 'qa_date' %}">
                 {% else %}
                 <span style="font-size:11px;">{% lc_value lc_data 'dispensing' 'ending' forloop.counter 'qa' %}</span>{% lc_value lc_data 'dispensing' 'ending' forloop.counter 'qa_date' as eqa_date %}{% if eqa_date %}<br><small>{{ eqa_date }}</small>{% endif %}
                 {% endif %}
             </td>
-            <td style="border:1px solid #000;padding:4px;vertical-align:top;{% if edit_mode == 'dispensing' and user_role == 'qa' and disp_lc.ending_lc_status == 'operator_filled' or edit_mode == 'qa' and phase_name == 'material_dispensing' and user_role == 'qa' and disp_lc.ending_lc_status == 'operator_filled' %}background:#d4edda;{% endif %}">
-                {% if edit_mode == 'dispensing' and user_role == 'qa' and disp_lc.ending_lc_status == 'operator_filled' or edit_mode == 'qa' and phase_name == 'material_dispensing' and user_role == 'qa' and disp_lc.ending_lc_status == 'operator_filled' %}
+            <td style="border:1px solid #000;padding:4px;vertical-align:top;{% if edit_mode == 'dispensing' and user_role == 'qa' and disp_lc.ending_lc_status == 'operator_filled' or dispensing_edit_mode == 'qa' and disp_lc.ending_lc_status == 'operator_filled' %}background:#d4edda;{% endif %}">
+                {% if edit_mode == 'dispensing' and user_role == 'qa' and disp_lc.ending_lc_status == 'operator_filled' or dispensing_edit_mode == 'qa' and disp_lc.ending_lc_status == 'operator_filled' %}
                 <select name="dispensing_ending_item{{ forloop.counter }}_status" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;">
                     <option value="">--</option>
                     <option value="ok" {% lc_value lc_data 'dispensing' 'ending' forloop.counter 'status' as est %}{% if est == 'ok' %}selected{% endif %}>OK</option>
@@ -1082,7 +1082,7 @@
             {% else %}{{ lc_data.dispensing_ending_remarks|default:"___________________________________________________________________" }}{% endif %}
         </td></tr>
     </table>
-    {% if edit_mode == 'dispensing' and has_line_clearance and disp_lc.status == 'in_progress' and disp_lc.template_section_completed or edit_mode == 'qa' and phase_name == 'material_dispensing' and has_line_clearance and disp_lc.status == 'in_progress' and disp_lc.template_section_completed %}
+    {% if edit_mode == 'dispensing' and has_line_clearance and disp_lc.status == 'in_progress' and disp_lc.template_section_completed or dispensing_edit_mode == 'qa' and has_line_clearance and disp_lc.status == 'in_progress' and disp_lc.template_section_completed %}
     <div class="no-print" style="margin:8px 0;">
         {% if user_role != 'qa' and disp_lc.ending_lc_status == 'not_started' %}
         <div class="d-flex gap-2 justify-content-end">
@@ -1101,7 +1101,7 @@
     </div>
     {% endif %}
     {% endif %}
-    {% if edit_mode == 'dispensing' and has_line_clearance or edit_mode == 'qa' and phase_name == 'material_dispensing' and has_line_clearance %}</form>{% endif %}
+    {% if edit_mode == 'dispensing' and has_line_clearance or dispensing_edit_mode == 'qa' and has_line_clearance %}</form>{% endif %}
     {% endwith %}
     {% else %}
     <div class="alert alert-warning" style="margin-top:10px;">
@@ -1126,8 +1126,8 @@
     </table>
     {# ==================== BLENDING LC ==================== #}
     {% with blend_lc=phase_executions.blending %}
-    {% if edit_mode == 'blending' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}<form method="POST" action="" id="blendingLCForm">{% csrf_token %}{% endif %}
-    {% if edit_mode == 'blending' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}
+    {% if edit_mode == 'blending' and has_line_clearance or edit_mode == 'qa' and phase_name == 'blending' and has_line_clearance %}<form method="POST" action="" id="blendingLCForm">{% csrf_token %}{% endif %}
+    {% if edit_mode == 'blending' and has_line_clearance or edit_mode == 'qa' and phase_name == 'blending' and has_line_clearance %}
         {% if user_role != 'qa' %}
             {% if blend_lc.beginning_lc_status == 'not_started' %}
             <div class="alert alert-warning no-print" style="margin-bottom:8px;"><i class="fas fa-clipboard-check me-2"></i><strong>BEGINNING LINE CLEARANCE:</strong> Fill the checklist items, sign your columns, then click <strong>Submit to QA</strong>.</div>
@@ -1216,7 +1216,7 @@
             <textarea name="blending_beginning_remarks" style="width:100%;min-height:35px;border:1px solid #999;padding:4px;font-size:11px;background:#ffffdd;" placeholder="Enter any remarks...">{{ lc_data.blending_beginning_remarks|default:'' }}</textarea>
             {% else %}{{ lc_data.blending_beginning_remarks|default:"___________________________________________________________________" }}{% endif %}
         </td></tr>
-    {% if edit_mode == 'blending' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}
+    {% if edit_mode == 'blending' and has_line_clearance or edit_mode == 'qa' and phase_name == 'blending' and has_line_clearance %}
     </table>
     <div class="no-print" style="margin:8px 0 12px 0;">
         {% if user_role != 'qa' and blend_lc.beginning_lc_status == 'not_started' %}
@@ -1300,7 +1300,7 @@
             {% else %}{{ lc_data.blending_ending_remarks|default:"___________________________________________________________________" }}{% endif %}
         </td></tr>
     </table>
-    {% if edit_mode == 'blending' and has_line_clearance and blend_lc.status == 'in_progress' and blend_lc.template_section_completed or edit_mode == 'qa' and has_line_clearance and blend_lc.status == 'in_progress' and blend_lc.template_section_completed %}
+    {% if edit_mode == 'blending' and has_line_clearance and blend_lc.status == 'in_progress' and blend_lc.template_section_completed or edit_mode == 'qa' and phase_name == 'blending' and has_line_clearance and blend_lc.status == 'in_progress' and blend_lc.template_section_completed %}
     <div class="no-print" style="margin:8px 0;">
         {% if user_role != 'qa' and blend_lc.ending_lc_status == 'not_started' %}
         <div class="d-flex gap-2 justify-content-end">
@@ -1318,7 +1318,7 @@
         {% endif %}
     </div>
     {% endif %}
-    {% if edit_mode == 'blending' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}</form>{% endif %}
+    {% if edit_mode == 'blending' and has_line_clearance or edit_mode == 'qa' and phase_name == 'blending' and has_line_clearance %}</form>{% endif %}
     {% endwith %}{# end blend_lc #}
 </div>
 
@@ -2175,8 +2175,8 @@
         <tr><td style="border:2px solid #000;padding:8px;font-weight:bold;">MFR No.</td><td style="border:2px solid #000;padding:8px;">{{ bmr.product.mfr_number|default:"-" }}</td><td style="border:2px solid #000;padding:8px;font-weight:bold;">Date:</td><td style="border:2px solid #000;padding:8px;font-weight:bold;">Shift :</td></tr>
     </table>
     {% with fill_lc=phase_executions.filling %}
-    {% if edit_mode == 'filling' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}<form method="POST" action="" id="fillingLCForm">{% csrf_token %}{% endif %}
-    {% if edit_mode == 'filling' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}
+    {% if edit_mode == 'filling' and has_line_clearance or edit_mode == 'qa' and phase_name == 'filling' and has_line_clearance %}<form method="POST" action="" id="fillingLCForm">{% csrf_token %}{% endif %}
+    {% if edit_mode == 'filling' and has_line_clearance or edit_mode == 'qa' and phase_name == 'filling' and has_line_clearance %}
         {% if user_role != 'qa' %}
             {% if fill_lc.beginning_lc_status == 'not_started' %}
             <div class="alert alert-warning no-print" style="margin-bottom:8px;"><i class="fas fa-clipboard-check me-2"></i><strong>BEGINNING LINE CLEARANCE:</strong> Fill the checklist items, sign your columns, then click <strong>Submit to QA</strong>.</div>
@@ -2265,7 +2265,7 @@
             <textarea name="filling_beginning_remarks" style="width:100%;min-height:35px;border:1px solid #999;padding:4px;font-size:11px;background:#ffffdd;" placeholder="Enter any remarks...">{{ lc_data.filling_beginning_remarks|default:'' }}</textarea>
             {% else %}{{ lc_data.filling_beginning_remarks|default:"___________________________________________________________________" }}{% endif %}
         </td></tr>
-    {% if edit_mode == 'filling' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}
+    {% if edit_mode == 'filling' and has_line_clearance or edit_mode == 'qa' and phase_name == 'filling' and has_line_clearance %}
     </table>
     <div class="no-print" style="margin:8px 0 12px 0;">
         {% if user_role != 'qa' and fill_lc.beginning_lc_status == 'not_started' %}
@@ -2356,7 +2356,7 @@
             {% else %}{{ lc_data.filling_ending_remarks|default:"___________________________________________________________________" }}{% endif %}
         </td></tr>
     </table>
-    {% if edit_mode == 'filling' and has_line_clearance and fill_lc.status == 'in_progress' and fill_lc.template_section_completed or edit_mode == 'qa' and has_line_clearance and fill_lc.status == 'in_progress' and fill_lc.template_section_completed %}
+    {% if edit_mode == 'filling' and has_line_clearance and fill_lc.status == 'in_progress' and fill_lc.template_section_completed or edit_mode == 'qa' and phase_name == 'filling' and has_line_clearance and fill_lc.status == 'in_progress' and fill_lc.template_section_completed %}
     <div class="no-print" style="margin:8px 0;">
         {% if user_role != 'qa' and fill_lc.ending_lc_status == 'not_started' %}
         <div class="d-flex gap-2 justify-content-end">
@@ -2382,7 +2382,7 @@
         {% endif %}
     </div>
     {% endif %}
-    {% if edit_mode == 'filling' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}</form>{% endif %}
+    {% if edit_mode == 'filling' and has_line_clearance or edit_mode == 'qa' and phase_name == 'filling' and has_line_clearance %}</form>{% endif %}
     {% endwith %}{# end fill_lc #}
 </div>
 
@@ -3209,8 +3209,8 @@ function cfBtCalcTotals() {
         <tr><td style="border:2px solid #000;padding:8px;font-weight:bold;">MFR No.</td><td style="border:2px solid #000;padding:8px;">{{ bmr.product.mfr_number|default:"-" }}</td><td style="border:2px solid #000;padding:8px;font-weight:bold;">Date:</td><td style="border:2px solid #000;padding:8px;font-weight:bold;">Shift :</td></tr>
     </table>
     {% with sort_lc=phase_executions.sorting %}
-    {% if edit_mode == 'sorting' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}<form method="POST" action="" id="sortingLCForm">{% csrf_token %}{% endif %}
-    {% if edit_mode == 'sorting' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}
+    {% if edit_mode == 'sorting' and has_line_clearance or edit_mode == 'qa' and phase_name == 'sorting' and has_line_clearance %}<form method="POST" action="" id="sortingLCForm">{% csrf_token %}{% endif %}
+    {% if edit_mode == 'sorting' and has_line_clearance or edit_mode == 'qa' and phase_name == 'sorting' and has_line_clearance %}
         {% if user_role != 'qa' %}
             {% if sort_lc.beginning_lc_status == 'not_started' %}
             <div class="alert alert-warning no-print" style="margin-bottom:8px;"><i class="fas fa-clipboard-check me-2"></i><strong>BEGINNING LINE CLEARANCE:</strong> Fill the checklist items, sign your columns, then click <strong>Submit to QA</strong>.</div>
@@ -3298,7 +3298,7 @@ function cfBtCalcTotals() {
             <textarea name="sorting_beginning_remarks" style="width:100%;min-height:35px;border:1px solid #999;padding:4px;font-size:11px;background:#ffffdd;" placeholder="Enter any remarks...">{{ lc_data.sorting_beginning_remarks|default:'' }}</textarea>
             {% else %}{{ lc_data.sorting_beginning_remarks|default:"___________________________________________________________________" }}{% endif %}
         </td></tr>
-    {% if edit_mode == 'sorting' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}
+    {% if edit_mode == 'sorting' and has_line_clearance or edit_mode == 'qa' and phase_name == 'sorting' and has_line_clearance %}
     </table>
     <div class="no-print" style="margin:8px 0 12px 0;">
         {% if user_role != 'qa' and sort_lc.beginning_lc_status == 'not_started' %}
@@ -3401,7 +3401,7 @@ function cfBtCalcTotals() {
             {% else %}{{ lc_data.sorting_ending_remarks|default:"___________________________________________________________________" }}{% endif %}
         </td></tr>
     </table>
-    {% if edit_mode == 'sorting' and has_line_clearance and sort_lc.template_section_completed or edit_mode == 'qa' and has_line_clearance and sort_lc.template_section_completed %}
+    {% if edit_mode == 'sorting' and has_line_clearance and sort_lc.template_section_completed or edit_mode == 'qa' and phase_name == 'sorting' and has_line_clearance and sort_lc.template_section_completed %}
     <div class="no-print" style="margin:8px 0;">
         {% if user_role != 'qa' and sort_lc.ending_lc_status == 'not_started' %}
         <div class="d-flex gap-2 justify-content-end">
@@ -3417,7 +3417,7 @@ function cfBtCalcTotals() {
         {% endif %}
     </div>
     {% endif %}
-    {% if edit_mode == 'sorting' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}</form>{% endif %}
+    {% if edit_mode == 'sorting' and has_line_clearance or edit_mode == 'qa' and phase_name == 'sorting' and has_line_clearance %}</form>{% endif %}
     {% endwith %}{# end sort_lc #}
 </div>
 <div class="no-print" style="margin:40px 0;text-align:center;border-top:3px dashed #aaa;border-bottom:3px dashed #aaa;padding:8px 0;color:#999;font-size:11px;letter-spacing:2px;">&#8212;&#8212; PAGE BREAK &#8212;&#8212;</div>
@@ -4037,8 +4037,8 @@ function cfBtCalcTotals() {
         <tr><td style="border:2px solid #000;padding:8px;font-weight:bold;">BATCH No.</td><td style="border:2px solid #000;padding:8px;"><strong>{{ bmr.batch_number }}</strong></td><td style="border:2px solid #000;padding:8px;font-weight:bold;">Exp. Date :</td><td style="border:2px solid #000;padding:8px;">{{ bmr.expiry_date|date:"d/m/Y"|default:"-" }}</td></tr>
         <tr><td style="border:2px solid #000;padding:8px;font-weight:bold;">MFR No.</td><td style="border:2px solid #000;padding:8px;">{{ bmr.product.mfr_number|default:"-" }}</td><td style="border:2px solid #000;padding:8px;font-weight:bold;">Date:</td><td style="border:2px solid #000;padding:8px;font-weight:bold;">Shift :</td></tr>
     </table>
-    {% if edit_mode == 'blister_packing' and has_line_clearance or edit_mode == 'bulk_packing' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}<form method="POST" action="" id="packingLCForm">{% csrf_token %}{% endif %}
-    {% if edit_mode == 'blister_packing' and has_line_clearance or edit_mode == 'bulk_packing' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}
+    {% if edit_mode == 'blister_packing' and has_line_clearance or edit_mode == 'bulk_packing' and has_line_clearance or edit_mode == 'qa' and phase_name in 'blister_packing,bulk_packing' and has_line_clearance %}<form method="POST" action="" id="packingLCForm">{% csrf_token %}{% endif %}
+    {% if edit_mode == 'blister_packing' and has_line_clearance or edit_mode == 'bulk_packing' and has_line_clearance or edit_mode == 'qa' and phase_name in 'blister_packing,bulk_packing' and has_line_clearance %}
         {% if user_role != 'qa' %}
             {% if phase_execution.beginning_lc_status == 'not_started' %}
             <div class="alert alert-warning no-print" style="margin-bottom:8px;"><i class="fas fa-clipboard-check me-2"></i><strong>BEGINNING LINE CLEARANCE:</strong> Fill the checklist items, sign your columns, then click <strong>Submit to QA</strong>.</div>
@@ -4142,7 +4142,7 @@ function cfBtCalcTotals() {
             <textarea name="{{ edit_mode }}_beginning_remarks" style="width:100%;min-height:35px;border:1px solid #999;padding:4px;font-size:11px;background:#ffffdd;" placeholder="Enter any remarks...">{% if packing_lc_phase == 'bulk_packing' %}{{ lc_data.bulk_packing_beginning_remarks|default:'' }}{% else %}{{ lc_data.blister_packing_beginning_remarks|default:'' }}{% endif %}</textarea>
             {% else %}{% if packing_lc_phase == 'bulk_packing' %}{{ lc_data.bulk_packing_beginning_remarks|default:"___________________________________________________________________" }}{% else %}{{ lc_data.blister_packing_beginning_remarks|default:"___________________________________________________________________" }}{% endif %}{% endif %}
         </td></tr>
-    {% if edit_mode == 'blister_packing' and has_line_clearance or edit_mode == 'bulk_packing' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}
+    {% if edit_mode == 'blister_packing' and has_line_clearance or edit_mode == 'bulk_packing' and has_line_clearance or edit_mode == 'qa' and phase_name == 'blister_packing' and has_line_clearance or edit_mode == 'qa' and phase_name == 'bulk_packing' and has_line_clearance %}
     </table>
     <div class="no-print" style="margin:8px 0 12px 0;">
         {% if user_role != 'qa' and phase_execution.beginning_lc_status == 'not_started' %}
@@ -4163,7 +4163,7 @@ function cfBtCalcTotals() {
         {% endif %}
     </div>
     {% endif %}
-    {% if edit_mode == 'blister_packing' and has_line_clearance or edit_mode == 'bulk_packing' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}
+    {% if edit_mode == 'blister_packing' and has_line_clearance or edit_mode == 'bulk_packing' and has_line_clearance or edit_mode == 'qa' and phase_name == 'blister_packing' and has_line_clearance or edit_mode == 'qa' and phase_name == 'bulk_packing' and has_line_clearance %}
     <table style="width:100%;border-collapse:collapse;border:2px solid #000;">
     {% endif %}
         <tr id="cap-pkg-end-lc" style="scroll-margin-top:70px;background:#f0f0f0;"><th style="border:2px solid #000;padding:6px;width:40%;">ENDING ACTIVITIES</th><th style="border:2px solid #000;padding:6px;">Done by Operator<br>(Sign &amp; Date)</th><th style="border:2px solid #000;padding:6px;">Checked by Supervisor<br>(Sign &amp; Date)</th><th style="border:2px solid #000;padding:6px;">Verified by QA<br>(Sign &amp; Date)</th><th style="border:2px solid #000;padding:6px;">Status</th></tr>
@@ -4225,7 +4225,7 @@ function cfBtCalcTotals() {
             {% else %}{% if packing_lc_phase == 'bulk_packing' %}{{ lc_data.bulk_packing_ending_remarks|default:"___________________________________________________________________" }}{% else %}{{ lc_data.blister_packing_ending_remarks|default:"___________________________________________________________________" }}{% endif %}{% endif %}
         </td></tr>
     </table>
-    {% if edit_mode == 'blister_packing' and has_line_clearance or edit_mode == 'bulk_packing' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}
+    {% if edit_mode == 'blister_packing' and has_line_clearance or edit_mode == 'bulk_packing' and has_line_clearance or edit_mode == 'qa' and phase_name == 'blister_packing' and has_line_clearance or edit_mode == 'qa' and phase_name == 'bulk_packing' and has_line_clearance %}
     <div class="no-print" style="margin:8px 0 12px 0;">
         {% if user_role != 'qa' and phase_execution.ending_lc_status == 'not_started' and phase_execution.beginning_lc_status == 'qa_approved' and all_packing_sections_complete %}
         <div class="d-flex gap-2 justify-content-end">
@@ -4243,7 +4243,7 @@ function cfBtCalcTotals() {
         {% endif %}
     </div>
     {% endif %}
-    {% if edit_mode == 'blister_packing' and has_line_clearance or edit_mode == 'bulk_packing' and has_line_clearance or edit_mode == 'qa' and has_line_clearance %}</form>{% endif %}
+    {% if edit_mode == 'blister_packing' and has_line_clearance or edit_mode == 'bulk_packing' and has_line_clearance or edit_mode == 'qa' and phase_name in 'blister_packing,bulk_packing' and has_line_clearance %}</form>{% endif %}
 </div>
 
 <!-- ==================== PAGE 29 ==================== -->

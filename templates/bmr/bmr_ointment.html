@@ -2176,7 +2176,7 @@
 
     {% if has_line_clearance and disp_pe.process_signing_status == 'qa_signed' %}
 
-    {% if edit_mode == 'dispensing' or edit_mode == 'qa' %}
+    {% if edit_mode == 'dispensing' or dispensing_edit_mode == 'qa' %}
 
     <form method="POST" action="{% url 'dashboards:phase_form' phase_execution.id %}" id="dispensingLCForm">{% csrf_token %}
 
@@ -2186,7 +2186,7 @@
 
     <!-- Alert banners (no-print) -->
 
-    {% if edit_mode == 'dispensing' or edit_mode == 'qa' %}
+    {% if edit_mode == 'dispensing' or dispensing_edit_mode == 'qa' %}
 
         {% if user_role != 'qa' %}
 
@@ -2486,7 +2486,7 @@
 
     <!-- Beginning LC Buttons -->
 
-    {% if edit_mode == 'dispensing' or edit_mode == 'qa' %}
+    {% if edit_mode == 'dispensing' or dispensing_edit_mode == 'qa' %}
 
     <div class="no-print" style="margin-top:10px;margin-bottom:15px;">
 
@@ -2542,7 +2542,7 @@
 
     <!-- Ending LC status banners -->
 
-    {% if edit_mode == 'dispensing' or edit_mode == 'qa' %}
+    {% if edit_mode == 'dispensing' or dispensing_edit_mode == 'qa' %}
 
         {% if user_role != 'qa' %}
 
@@ -2758,7 +2758,7 @@
 
     <!-- Ending LC Buttons -->
 
-    {% if edit_mode == 'dispensing' or edit_mode == 'qa' %}
+    {% if edit_mode == 'dispensing' or dispensing_edit_mode == 'qa' %}
 
     <div class="no-print" style="margin-top:10px;">
 
@@ -2852,7 +2852,7 @@
 
 
 
-    {% if edit_mode == 'dispensing' or edit_mode == 'qa' %}
+    {% if edit_mode == 'dispensing' or dispensing_edit_mode == 'qa' %}
 
     </form>
 

@@ -2231,9 +2231,12 @@ def phase_form_view(request, phase_execution_id):
                 else:
                     return redirect('dashboards:operator_dashboard')
         
-        # Determine edit mode based on role
+        # Keep QA scoped to the selected workflow phase.  A generic ``qa``
+        # mode is unsafe here because the all-pages BMR templates contain
+        # multiple line-clearance forms and some legacy blocks interpret that
+        # generic value as permission to open every LC page.
         if hasattr(request.user, 'role') and request.user.role == 'qa':
-            edit_mode = 'qa'
+            edit_mode = 'material_dispensing'
         else:
             edit_mode = 'dispensing'
     
@@ -6414,7 +6417,11 @@ def phase_form_view(request, phase_execution_id):
     # The document contains every phase page, but only the selected phase may
     # expose editable line-clearance controls.  Keep each LC page on its own
     # mode so a QA status from one phase cannot activate another page.
-    _dispensing_edit_mode = edit_mode if phase_name == 'material_dispensing' else 'view'
+    _dispensing_edit_mode = (
+        'qa' if phase_name == 'material_dispensing' and getattr(request.user, 'role', '') == 'qa'
+        else 'dispensing' if phase_name == 'material_dispensing'
+        else 'view'
+    )
     _packing_edit_mode = edit_mode if phase_name in ('blister_packing', 'bulk_packing') else 'view'
 
     # Pre-compute once; used in context and capsule_filling_ipqc_cfg
