@@ -274,7 +274,7 @@
 
     <div class="alert alert-success no-print"><strong>DISPENSING STAFF:</strong> Fill weighing data in <span style="background:#d4edda;padding:2px 4px;">GREEN</span> columns.</div>
 
-    {% elif edit_mode == 'qa' %}
+    {% elif dispensing_edit_mode == 'qa' %}
 
     <div class="alert alert-info no-print"><strong>QA REVIEW:</strong> Review the Raw Material / Dispensing Sheets data below, then approve or reject at the bottom.</div>
 
@@ -874,7 +874,7 @@
 
                 <strong>QA Officer</strong><br>
 
-                {% if edit_mode == 'qa' and phase_execution.process_signing_status == 'operator_filled' %}
+                {% if dispensing_edit_mode == 'qa' and phase_execution.process_signing_status == 'operator_filled' %}
 
                 <strong style="font-size:13px;color:#10b981;">{{ dispensing_data.qa_sign|default:"Pending" }}</strong><br>
 
@@ -1090,7 +1090,7 @@
 
     </form>
 
-    {% elif edit_mode == 'qa' %}
+    {% elif dispensing_edit_mode == 'qa' %}
 
     <!-- Read-only signatories + QA Review/Sign section -->
 

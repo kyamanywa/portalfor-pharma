@@ -879,7 +879,7 @@
 
         {% if edit_mode == 'store' %}<div id="edit-section"></div>{% endif %}
         {% if edit_mode == 'dispensing' and phase_execution.status == 'in_progress' %}<div id="edit-section"></div>{% endif %}
-        {% if edit_mode == 'qa' %}<div id="edit-section"></div>{% endif %}
+        {% if dispensing_edit_mode == 'qa' %}<div id="edit-section"></div>{% endif %}
 
         {% if edit_mode == 'store' %}
         <div class="alert alert-warning no-print" style="margin-top:15px;margin-bottom:15px;">
@@ -891,7 +891,7 @@
             <i class="fas fa-edit me-2"></i>
             <strong>Dispensing Staff:</strong> Fill weighing data in the <span style="background-color:#d4edda;padding:2px 6px;border-radius:3px;">GREEN HIGHLIGHTED</span> columns (Tare, Gross, Net, Scale, Weighed by, Checked by, Received by).
         </div>
-        {% elif edit_mode == 'qa' %}
+        {% elif dispensing_edit_mode == 'qa' %}
         <div class="alert alert-primary no-print" style="margin-top:15px;margin-bottom:15px;">
             <i class="fas fa-user-check me-2"></i>
             <strong>QA REVIEW MODE:</strong> Review the raw material dispensing sheets below. Approve or reject after verification.
@@ -988,7 +988,7 @@
                                 </td>
                                 <td style="border:1px solid #000;padding:8px;text-align:center;width:25%;">
                                     <strong>QA Officer</strong><br>
-                                    {% if edit_mode == 'qa' and phase_execution.process_signing_status == 'operator_filled' %}
+                                    {% if dispensing_edit_mode == 'qa' and phase_execution.process_signing_status == 'operator_filled' %}
                                     <strong style="font-size:13px;color:#10b981;">{{ dispensing_data.qa_sign|default:"Pending" }}</strong><br>
                                     <small>{{ dispensing_data.qa_sign_date|default:"" }}</small>
                                     {% elif phase_execution.process_signing_status == 'qa_signed' or dispensing_data.qa_sign %}
@@ -1133,7 +1133,7 @@
         {% endif %}
 
             <!-- QA approval section -->
-            {% if edit_mode == 'qa' %}
+            {% if dispensing_edit_mode == 'qa' %}
             <div id="tab-disp-sheets" style="scroll-margin-top:70px;"></div>
             {% if phase_execution.process_signing_status == 'operator_filled' %}
             <form method="POST" action="" id="qaDispensingApprovalForm">{% csrf_token %}
