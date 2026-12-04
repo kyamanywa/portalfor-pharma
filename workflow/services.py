@@ -234,6 +234,25 @@ class WorkflowService:
             bmr=bmr,
             status__in=['pending', 'in_progress']
         ).order_by('phase__phase_order').first()
+
+    @classmethod
+    def get_eligible_phase(cls, bmr):
+        """Return the first phase allowed to receive workflow actions.
+
+        Do not trust a later legacy phase merely because its row is marked
+        pending/in_progress.  The first phase that is not completed/skipped
+        is the workflow gate; later phases remain read-only until it completes.
+        """
+        executions = BatchPhaseExecution.objects.filter(
+            bmr=bmr,
+        ).order_by('phase__phase_order', 'id')
+        for execution in executions:
+            if execution.status in ('completed', 'skipped'):
+                continue
+            if execution.status in ('pending', 'in_progress'):
+                return execution
+            return None
+        return None
     
     @classmethod
     def get_next_phase(cls, bmr):

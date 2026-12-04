@@ -1464,7 +1464,7 @@ def phase_form_view(request, phase_execution_id):
     bmr = phase_execution.bmr
     product = bmr.product
     phase_name = phase_execution.phase.phase_name
-    current_workflow_phase = WorkflowService.get_current_phase(bmr)
+    current_workflow_phase = WorkflowService.get_eligible_phase(bmr)
     phase_is_current = bool(current_workflow_phase and current_workflow_phase.id == phase_execution.id)
     product_snapshot = bmr.product_configuration_snapshot or {}
     snapshot_product_type = product_snapshot.get('product_type') or product.product_type

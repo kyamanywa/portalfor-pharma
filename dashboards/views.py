@@ -2217,7 +2217,7 @@ def qa_dashboard(request):
     # without this check it appears in QA as if packaging is ready early.
     pending_lc_approvals = [
         lc for lc in pending_lc_candidates
-        if (current := WorkflowService.get_current_phase(lc.bmr))
+        if (current := WorkflowService.get_eligible_phase(lc.bmr))
         and current.id == lc.id
     ]
 
