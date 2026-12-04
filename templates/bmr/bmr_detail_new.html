@@ -2915,6 +2915,7 @@
     {% if dispensing_edit_mode == 'dispensing' and has_line_clearance or dispensing_edit_mode == 'qa' and has_line_clearance %}
     </form>
     {% endif %}
+    {% endwith %}
     {% else %}{# process_signing_status != qa_signed - LC locked #}
     <div class="bmr-page" style="margin-bottom: 30px; border: 2px solid #000; page-break-after: always; padding: 20px; position: relative;">
         {% if dispensing_edit_mode == 'dispensing' or dispensing_edit_mode == 'qa' %}
@@ -2926,7 +2927,6 @@
         {% endif %}
     </div>
     {% endif %}{# end process_signing_status gate #}
-    {% endwith %}
 
     <!-- PAGE 9: GRANULATION / MIXING -->
     <div class="bmr-page" style="margin-bottom: 30px; border: 2px solid #000; page-break-after: always; padding: 20px; position: relative;">
