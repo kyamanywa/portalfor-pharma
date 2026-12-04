@@ -3140,7 +3140,9 @@ def qa_dashboard(request):
 
     # ── Mixing Step 4 pending QA verification ──────────────────────────────────
     _mixing_step4_pending_pes = BatchPhaseExecution.objects.filter(
-        status='in_progress',
+        # Step 4 submission is the QA task marker. Legacy/direct phase URLs
+        # can leave the parent phase pending/not_ready after submission.
+        status__in=['pending', 'in_progress', 'not_ready'],
         phase__phase_name='mixing',
     ).select_related('bmr', 'bmr__product', 'phase').order_by('-bmr__created_date')[:20]
     mixing_step4_pending_executions = [
