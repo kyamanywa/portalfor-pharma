@@ -6429,6 +6429,17 @@ def phase_form_view(request, phase_execution_id):
 
     # Prepare context
     _secondary_execution = _phase_exec_dict.get('secondary_packaging')
+    # Page 26 of the capsule sorting record is a QA-owned form.  The sorting
+    # phase uses the phase-specific ``sorting`` edit mode, while the legacy
+    # capsule template historically checked for the generic ``qa`` mode. Keep
+    # this permission explicit so changing the phase mode does not make the
+    # QA form unreachable.
+    _sorting_ipqc_qa_editable = (
+        phase_name == 'sorting'
+        and getattr(request.user, 'role', '') == 'qa'
+        and phase_execution.beginning_lc_status == 'qa_approved'
+        and get_sorting_section_statuses(existing_data).get('inprocess_qc') == 'not_started'
+    )
     _sec_fp_recon_unlocked = bool(
         _secondary_execution
         and _secondary_execution.beginning_lc_status == 'qa_approved'
@@ -6512,6 +6523,7 @@ def phase_form_view(request, phase_execution_id):
         'SORTING_SECTIONS': SORTING_SECTIONS,
         'all_sorting_sections_complete': all_sorting_sections_complete(existing_data),
         'sorting_sections_data': existing_data.get('sorting_sections', {}),
+        'sorting_ipqc_qa_editable': _sorting_ipqc_qa_editable,
         # Post-coating sorting sections
         'pcs_section_statuses': get_pcs_section_statuses(existing_data),
         'POST_COATING_SORTING_SECTIONS': POST_COATING_SORTING_SECTIONS,

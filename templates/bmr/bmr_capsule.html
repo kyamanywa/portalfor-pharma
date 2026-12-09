@@ -3682,12 +3682,12 @@ function cfBtCalcTotals() {
         {% endif %}
     {% endif %}
     
-    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
     <form method="POST" action="" id="sortingIPQCForm">{% csrf_token %}
     {% endif %}
 
     <p style="font-size:11px;margin-bottom:8px;">Product filled from Capsule Filling Machine Number:
-        {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
         <input type="text" name="ipc_machine_no" style="border:1px solid #999;padding:3px;width:120px;background:#d4edda;" value="{{ ipqc.machine_no|default:'' }}">
         {% else %}<strong>{{ ipqc.machine_no|default:'___________' }}</strong>{% endif %}
     </p>
@@ -3697,17 +3697,17 @@ function cfBtCalcTotals() {
             <tr>
                 <td style="border:1px solid #000;padding:5px;text-align:center;">1</td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_1_net" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_1_net|default:'' }}">
                     {% else %}{{ ipqc.drum_1_net|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_1_defects" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_1_defects|default:'' }}">
                     {% else %}{{ ipqc.drum_1_defects|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="text" name="ipc_drum_1_nature" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_1_nature|default:'' }}">
                     {% else %}{{ ipqc.drum_1_nature|default:'' }}{% endif %}
                 </td>
@@ -3715,17 +3715,17 @@ function cfBtCalcTotals() {
             <tr>
                 <td style="border:1px solid #000;padding:5px;text-align:center;">2</td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_2_net" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_2_net|default:'' }}">
                     {% else %}{{ ipqc.drum_2_net|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_2_defects" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_2_defects|default:'' }}">
                     {% else %}{{ ipqc.drum_2_defects|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="text" name="ipc_drum_2_nature" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_2_nature|default:'' }}">
                     {% else %}{{ ipqc.drum_2_nature|default:'' }}{% endif %}
                 </td>
@@ -3733,17 +3733,17 @@ function cfBtCalcTotals() {
             <tr>
                 <td style="border:1px solid #000;padding:5px;text-align:center;">3</td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_3_net" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_3_net|default:'' }}">
                     {% else %}{{ ipqc.drum_3_net|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_3_defects" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_3_defects|default:'' }}">
                     {% else %}{{ ipqc.drum_3_defects|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="text" name="ipc_drum_3_nature" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_3_nature|default:'' }}">
                     {% else %}{{ ipqc.drum_3_nature|default:'' }}{% endif %}
                 </td>
@@ -3751,17 +3751,17 @@ function cfBtCalcTotals() {
             <tr>
                 <td style="border:1px solid #000;padding:5px;text-align:center;">4</td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_4_net" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_4_net|default:'' }}">
                     {% else %}{{ ipqc.drum_4_net|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_4_defects" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_4_defects|default:'' }}">
                     {% else %}{{ ipqc.drum_4_defects|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="text" name="ipc_drum_4_nature" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_4_nature|default:'' }}">
                     {% else %}{{ ipqc.drum_4_nature|default:'' }}{% endif %}
                 </td>
@@ -3769,17 +3769,17 @@ function cfBtCalcTotals() {
             <tr>
                 <td style="border:1px solid #000;padding:5px;text-align:center;">5</td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_5_net" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_5_net|default:'' }}">
                     {% else %}{{ ipqc.drum_5_net|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_5_defects" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_5_defects|default:'' }}">
                     {% else %}{{ ipqc.drum_5_defects|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="text" name="ipc_drum_5_nature" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_5_nature|default:'' }}">
                     {% else %}{{ ipqc.drum_5_nature|default:'' }}{% endif %}
                 </td>
@@ -3787,17 +3787,17 @@ function cfBtCalcTotals() {
             <tr>
                 <td style="border:1px solid #000;padding:5px;text-align:center;">6</td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_6_net" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_6_net|default:'' }}">
                     {% else %}{{ ipqc.drum_6_net|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_6_defects" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_6_defects|default:'' }}">
                     {% else %}{{ ipqc.drum_6_defects|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="text" name="ipc_drum_6_nature" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_6_nature|default:'' }}">
                     {% else %}{{ ipqc.drum_6_nature|default:'' }}{% endif %}
                 </td>
@@ -3805,17 +3805,17 @@ function cfBtCalcTotals() {
             <tr>
                 <td style="border:1px solid #000;padding:5px;text-align:center;">7</td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_7_net" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_7_net|default:'' }}">
                     {% else %}{{ ipqc.drum_7_net|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_7_defects" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_7_defects|default:'' }}">
                     {% else %}{{ ipqc.drum_7_defects|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="text" name="ipc_drum_7_nature" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_7_nature|default:'' }}">
                     {% else %}{{ ipqc.drum_7_nature|default:'' }}{% endif %}
                 </td>
@@ -3823,17 +3823,17 @@ function cfBtCalcTotals() {
             <tr>
                 <td style="border:1px solid #000;padding:5px;text-align:center;">8</td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_8_net" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_8_net|default:'' }}">
                     {% else %}{{ ipqc.drum_8_net|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_8_defects" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_8_defects|default:'' }}">
                     {% else %}{{ ipqc.drum_8_defects|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="text" name="ipc_drum_8_nature" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_8_nature|default:'' }}">
                     {% else %}{{ ipqc.drum_8_nature|default:'' }}{% endif %}
                 </td>
@@ -3841,17 +3841,17 @@ function cfBtCalcTotals() {
             <tr>
                 <td style="border:1px solid #000;padding:5px;text-align:center;">9</td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_9_net" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_9_net|default:'' }}">
                     {% else %}{{ ipqc.drum_9_net|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_9_defects" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_9_defects|default:'' }}">
                     {% else %}{{ ipqc.drum_9_defects|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="text" name="ipc_drum_9_nature" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_9_nature|default:'' }}">
                     {% else %}{{ ipqc.drum_9_nature|default:'' }}{% endif %}
                 </td>
@@ -3859,17 +3859,17 @@ function cfBtCalcTotals() {
             <tr>
                 <td style="border:1px solid #000;padding:5px;text-align:center;">10</td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_10_net" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_10_net|default:'' }}">
                     {% else %}{{ ipqc.drum_10_net|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_drum_10_defects" oninput="calcSortingIPQC()" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_10_defects|default:'' }}">
                     {% else %}{{ ipqc.drum_10_defects|default:'' }}{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="text" name="ipc_drum_10_nature" style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#d4edda;" value="{{ ipqc.drum_10_nature|default:'' }}">
                     {% else %}{{ ipqc.drum_10_nature|default:'' }}{% endif %}
                 </td>
@@ -3877,12 +3877,12 @@ function cfBtCalcTotals() {
             <tr style="background:#f8f9fa;font-weight:bold;">
                 <td style="border:1px solid #000;padding:5px;text-align:center;">Total</td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_total_net" readonly style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#e9ecef;cursor:not-allowed;" value="{{ ipqc.total_net|default:'' }}">
                     {% else %}<strong>{{ ipqc.total_net|default:'' }}</strong>{% endif %}
                 </td>
                 <td style="border:1px solid #000;padding:5px;">
-                    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                     <input type="number" step="0.001" name="ipc_total_defects" readonly style="width:100%;border:1px solid #28a745;padding:2px;font-size:11px;background:#e9ecef;cursor:not-allowed;" value="{{ ipqc.total_defects|default:'' }}">
                     {% else %}<strong>{{ ipqc.total_defects|default:'' }}</strong>{% endif %}
                 </td>
@@ -3891,14 +3891,14 @@ function cfBtCalcTotals() {
         </tbody>
     </table>
     <p style="font-size:11px;margin-top:8px;">% Defects = (Total Defects &divide; Total Net Weight) &times; 100 =
-        {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
         <input type="number" step="0.01" name="ipc_pct_defects" readonly style="border:1px solid #28a745;padding:2px;width:80px;background:#e9ecef;cursor:not-allowed;" value="{{ ipqc.pct_defects|default:'' }}"> %
         {% else %}<strong>{{ ipqc.pct_defects|default:'____________' }}</strong> %{% endif %}
     </p>
     <table style="width:100%;border-collapse:collapse;border:2px solid #000;margin-top:8px;">
         <tr>
             <td style="border:1px solid #000;padding:8px;width:50%;">Done by QA Officer (Sign &amp; Date):
-                {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
                 <input type="text" name="ipc_qa_sign" style="width:100%;border:1px solid #28a745;padding:3px;margin-top:4px;background:#d4edda;" placeholder="QA sign" value="{{ ipqc.qa_sign|default:'' }}">
                 <input type="date" name="ipc_qa_sign_date" style="width:100%;border:1px solid #28a745;padding:3px;margin-top:2px;background:#d4edda;" value="{{ ipqc.qa_sign_date|default:'' }}">
                 {% else %}<br><strong>{{ ipqc.qa_sign|default:'___________________________' }}</strong>{% if ipqc.qa_sign_date %} — {{ ipqc.qa_sign_date }}{% endif %}{% endif %}
@@ -3909,12 +3909,12 @@ function cfBtCalcTotals() {
             <td colspan="2" style="border:1px solid #000;padding:8px;">Remarks / Comments: ___________________________</td>
         </tr>
     </table>
-    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}
+    {% if sorting_ipqc_qa_editable %}
     <div class="no-print d-flex justify-content-end mt-2">
         <button type="submit" name="action" value="qa_fill_section_sorting_inprocess_qc" class="btn btn-success btn-sm"><i class="fas fa-flask me-1"></i> Submit QC Data</button>
     </div>
     {% endif %}
-    {% if edit_mode == 'qa' and user_role == 'qa' and sort_ok == 'qa_approved' and ipqc_status == 'not_started' %}</form>{% endif %}
+    {% if sorting_ipqc_qa_editable %}</form>{% endif %}
     {% endwith %}{# end ipqc #}
 </div>
 <!-- ==================== PAGE 27 ==================== -->
