@@ -1175,7 +1175,7 @@ SECONDARY_SKIP_BY_PRODUCT = {
     'capsule':  set(),  # not fully built yet
 }
 
-def all_secondary_sections_complete(phase_data, product_type=None):
+def all_secondary_sections_complete(phase_data, product_type=None, allow_pending_ipc=False):
     """Return True when every secondary packaging section (except sec_fp_recon) is in its final state.
     sec_fp_recon is filled AFTER ending LC, so it must not gate ending LC.
     Skips sections that don't exist for the given product_type."""
@@ -1195,7 +1195,16 @@ def all_secondary_sections_complete(phase_data, product_type=None):
                 return False
         else:
             if status != 'completed':
-                return False
+                ipc_data = phase_data.get('secondary_sections', {}).get(key, {})
+                pending_operator_completion = (
+                    allow_pending_ipc
+                    and key in ('sec_ipc_p54', 'sec_ipc_p55', 'sec_ipc_p56')
+                    and status == 'in_progress'
+                    and ipc_data.get('next_turn') == 'operator'
+                    and bool(ipc_data.get('rows'))
+                )
+                if not pending_operator_completion:
+                    return False
     return True
 
 
@@ -6447,6 +6456,7 @@ def phase_form_view(request, phase_execution_id):
         and all_secondary_sections_complete(
             existing_data,
             product_type=getattr(product, 'product_type', None),
+            allow_pending_ipc=True,
         )
     )
 

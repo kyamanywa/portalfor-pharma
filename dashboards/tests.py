@@ -9,6 +9,7 @@ from django.urls import reverse
 from dashboards.bmr_form_views import (
     QA_GENERIC_MODE_PHASES,
     QA_PHASE_SPECIFIC_MODES,
+    all_secondary_sections_complete,
     can_access_sorting_ipc_form,
 )
 from dashboards.models import (
@@ -79,6 +80,35 @@ class FinalQAModeTest(SimpleTestCase):
             template_path = Path(__file__).resolve().parent.parent / 'templates' / 'bmr' / template_name
             content = template_path.read_text(encoding='utf-8')
             self.assertIn("edit_mode == 'final_qa'", content)
+
+
+class SecondaryReconciliationGateTest(SimpleTestCase):
+    def test_final_qa_ipc_row_can_unlock_reconciliation_for_operator(self):
+        phase_data = {
+            'secondary_sections': {
+                'section_statuses': {
+                    'sec_packing_process': 'completed',
+                    'sec_packing_procedure': 'qa_signed',
+                    'sec_shipper_weight': 'qa_signed',
+                    'sec_ipc_p54': 'completed',
+                    'sec_ipc_p55': 'completed',
+                    'sec_ipc_p56': 'in_progress',
+                },
+                'sec_ipc_p56': {
+                    'next_turn': 'operator',
+                    'rows': [{'filled_by': 'qa'}],
+                },
+            }
+        }
+
+        self.assertFalse(all_secondary_sections_complete(phase_data, product_type='ointment'))
+        self.assertTrue(
+            all_secondary_sections_complete(
+                phase_data,
+                product_type='ointment',
+                allow_pending_ipc=True,
+            )
+        )
 
 
 class PageHeaderDatePersistenceTest(SimpleTestCase):

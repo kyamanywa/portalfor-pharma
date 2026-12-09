@@ -944,6 +944,7 @@ def bmr_detail_view(request, bmr_id):
         and all_secondary_sections_complete(
             combined_data,
             product_type=getattr(bmr.product, 'product_type', None),
+            allow_pending_ipc=True,
         )
     )
 
