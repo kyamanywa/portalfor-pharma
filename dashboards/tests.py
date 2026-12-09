@@ -69,6 +69,18 @@ class CompressionQAModeTest(SimpleTestCase):
         self.assertIn("compression_section_statuses.dies_punches == 'operator_filled' and edit_mode == 'qa'", content)
 
 
+class FinalQAModeTest(SimpleTestCase):
+    def test_final_qa_uses_phase_specific_mode(self):
+        self.assertIn('final_qa', QA_PHASE_SPECIFIC_MODES)
+        self.assertNotIn('final_qa', QA_GENERIC_MODE_PHASES)
+
+    def test_product_templates_expose_final_qa_pages_for_final_qa_mode(self):
+        for template_name in ('bmr_ointment.html', 'bmr_capsule.html', 'bmr_detail_new.html'):
+            template_path = Path(__file__).resolve().parent.parent / 'templates' / 'bmr' / template_name
+            content = template_path.read_text(encoding='utf-8')
+            self.assertIn("edit_mode == 'final_qa'", content)
+
+
 class PageHeaderDatePersistenceTest(SimpleTestCase):
     def test_page_headers_are_synced_into_section_submissions(self):
         template_path = Path(__file__).resolve().parent.parent / 'templates' / 'bmr' / 'bmr_detail_new.html'

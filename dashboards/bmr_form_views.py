@@ -143,6 +143,7 @@ QA_PHASE_SPECIFIC_MODES = frozenset({
     'bulk_packing',
     'secondary_packaging',
     'packaging_material_release',
+    'final_qa',
 })
 
 QA_GENERIC_MODE_PHASES = frozenset({
@@ -152,7 +153,6 @@ QA_GENERIC_MODE_PHASES = frozenset({
     'post_compression_qc',
     'post_mixing_qc',
     'post_blending_qc',
-    'final_qa',
     'finished_goods_store',
     'raw_material_release',
     'compression',
