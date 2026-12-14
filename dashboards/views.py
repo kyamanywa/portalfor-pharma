@@ -3295,7 +3295,7 @@ def qa_dashboard(request):
     logger.info(f"[QA DEBUG] Found {len(_oint_caps_for_qa)} secondary_packaging phases for ointments/capsules")
     for _ope in _oint_caps_for_qa:
         _opd = _ope.phase_data or {}
-        _sec_data = _opd.get('secondary_sections_data', {})
+        _sec_data = _opd.get('secondary_sections', {}) or _opd.get('secondary_sections_data', {})
         _fp_recon = _sec_data.get('sec_fp_recon', {})
         _recon_stage = _fp_recon.get('recon_stage', 'not_found')
         logger.info(f"[QA DEBUG] BMR {_ope.bmr.batch_number}: recon_stage={_recon_stage}, status={_ope.status}, type={_ope.bmr.product.product_type}")

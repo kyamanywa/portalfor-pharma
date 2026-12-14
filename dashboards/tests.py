@@ -9,6 +9,7 @@ from django.urls import reverse
 from dashboards.bmr_form_views import (
     QA_GENERIC_MODE_PHASES,
     QA_PHASE_SPECIFIC_MODES,
+    _ointment_fp_recon_gate_passed,
     can_access_sorting_ipc_form,
 )
 from dashboards.models import (
@@ -88,6 +89,21 @@ class FinalQAModeTest(SimpleTestCase):
                 "fp_recon_execution_id|default:phase_execution.id %}\" id=\"" + form_id + "\"",
                 content,
             )
+
+
+    def test_ointment_batch_release_requires_qa_verified_page_28(self):
+        from types import SimpleNamespace
+        ointment = SimpleNamespace(product_type='ointment')
+        tablet = SimpleNamespace(product_type='tablet')
+
+        def data(stage):
+            return {'secondary_sections': {'sec_fp_recon': {'recon_stage': stage}}}
+
+        self.assertFalse(_ointment_fp_recon_gate_passed(ointment, {}))
+        self.assertFalse(_ointment_fp_recon_gate_passed(ointment, data('spv_submitted')))
+        self.assertTrue(_ointment_fp_recon_gate_passed(ointment, data('qa_approved')))
+        self.assertTrue(_ointment_fp_recon_gate_passed(ointment, data('completed')))
+        self.assertTrue(_ointment_fp_recon_gate_passed(tablet, {}))
 
 
 class PageHeaderDatePersistenceTest(SimpleTestCase):

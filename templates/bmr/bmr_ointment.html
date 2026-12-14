@@ -10962,6 +10962,20 @@
 
 {# â”€â”€ Status Banner â”€â”€ #}
 
+{% if not ointment_fp_recon_gate_passed and fqa_stage == 'not_started' and edit_mode == 'final_qa' %}
+
+<div class="alert alert-warning no-print" style="margin:12px 0;text-align:center;">
+
+    <i class="fas fa-lock me-2"></i>
+
+    <strong>Batch Release Sheet is locked</strong> &mdash;
+
+    {% if ointment_fp_recon_stage == 'not_started' %}Finished Product Reconciliation (Page 28) must be filled by production first.{% else %}Finished Product Reconciliation (Page 28) is awaiting QA verification.{% endif %}
+
+</div>
+
+{% endif %}
+
 {% if fqa_stage == 'regulatory_pending' %}
 
 <div class="alert alert-warning no-print" style="margin:12px 0;text-align:center;">

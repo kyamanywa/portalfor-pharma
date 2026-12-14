@@ -1199,6 +1199,14 @@ def all_secondary_sections_complete(phase_data, product_type=None):
     return True
 
 
+def _ointment_fp_recon_gate_passed(product, phase_data):
+    """Ointment Page 28 must be QA-verified before the Final QA batch release sheet is sent."""
+    if getattr(product, 'product_type', None) != 'ointment':
+        return True
+    stage = phase_data.get('secondary_sections', {}).get('sec_fp_recon', {}).get('recon_stage', 'not_started')
+    return stage in ('qa_approved', 'completed')
+
+
 def secondary_phase_fully_done(phase_data, pe):
     """Return True when the entire secondary packaging phase is ready for completion.
     Requires: all sections complete (excl FP Recon) + FP Recon completed + both LCs approved."""
@@ -1895,8 +1903,23 @@ def phase_form_view(request, phase_execution_id):
             phase_execution.ending_lc_status = 'qa_approved'
             phase_execution.ending_lc_approved_by = request.user
             phase_execution.ending_lc_approved_date = timezone.now()
-            # For secondary_packaging: ending LC approval completes packing
+            # For secondary_packaging: the phase completes only after Page 28
+            # (Finished Product Reconciliation) is fully approved. Ending LC
+            # approval just unlocks Page 28.
             if phase_name == 'secondary_packaging':
+                _recon_done = (
+                    getattr(phase_execution.bmr.product, 'product_type', None) != 'ointment'
+                    or (phase_data.get('secondary_sections', {}).get('section_statuses', {})
+                        .get('sec_fp_recon')) == 'completed'
+                )
+                phase_execution.save()
+                if not _recon_done:
+                    messages.success(
+                        request,
+                        'Ending LC APPROVED. Next: fill Page 28 (Finished Product Reconciliation) '
+                        '\u2014 Final QA opens once it is approved.'
+                    )
+                    return redirect('dashboards:qa_dashboard')
                 phase_execution.template_section_completed = True
                 phase_execution.save()
                 try:
@@ -4311,6 +4334,21 @@ def phase_form_view(request, phase_execution_id):
                             _upd['template_section_completed'] = True
                         BatchPhaseExecution.objects.filter(pk=phase_execution.pk).update(**_upd)
                         messages.success(request, 'Reconciliation approved by Production Manager \u2713 — section complete.')
+                        # Page 28 is the last step of Secondary Packaging: complete the
+                        # phase now so Final QA opens.
+                        if _fully_done and _fresh_pe.status != 'completed':
+                            try:
+                                if _fresh_pe.status != 'in_progress':
+                                    WorkflowService.start_phase(_fresh_pe.bmr, phase_name, request.user)
+                                WorkflowService.complete_phase(
+                                    bmr=_fresh_pe.bmr,
+                                    phase_name=phase_name,
+                                    completed_by=request.user,
+                                    comments='Secondary packaging completed (LCs approved, all sections and Page 28 reconciliation done)'
+                                )
+                                messages.success(request, 'Secondary Packaging complete \u2014 Final QA is now open.')
+                            except Exception as e:
+                                messages.warning(request, f'Reconciliation approved but workflow transition note: {str(e)}')
                     else:
                         messages.warning(request, 'Cannot approve — not in correct stage.')
                     return redirect('dashboards:production_manager_dashboard')
@@ -4525,6 +4563,18 @@ def phase_form_view(request, phase_execution_id):
 
                 elif action == 'fqa_send_to_regulatory':
                     # QA completes batch release sheet and sends to regulatory
+                    _sec_pe = BatchPhaseExecution.objects.filter(
+                        bmr=phase_execution.bmr, phase__phase_name='secondary_packaging'
+                    ).first()
+                    if not _ointment_fp_recon_gate_passed(
+                        bmr.product, (_sec_pe.phase_data if _sec_pe else None) or {}
+                    ):
+                        messages.error(
+                            request,
+                            'Finished Product Reconciliation (Page 28) must be filled by production '
+                            'and QA-verified before the Batch Release Sheet can be sent to Regulatory.'
+                        )
+                        return redirect(reverse('dashboards:phase_form', args=[phase_execution.id]))
                     _fresh = BatchPhaseExecution.objects.get(pk=phase_execution.pk)
                     fd = _fqjson.loads(_fqjson.dumps(_fresh.phase_data or {}))
                     fqa = fd.setdefault('final_qa_review', {})
@@ -6696,6 +6746,11 @@ def phase_form_view(request, phase_execution_id):
         'fp_recon_gate_passed': (
             getattr(product, 'coating_type', '') != 'coated'
             or existing_data.get('tablet_fp_recon', {}).get('recon_stage') == 'qa_approved'
+        ),
+        # Ointment Page 28 must be QA-verified before the batch release sheet
+        'ointment_fp_recon_gate_passed': _ointment_fp_recon_gate_passed(product, existing_data),
+        'ointment_fp_recon_stage': (
+            existing_data.get('secondary_sections', {}).get('sec_fp_recon', {}).get('recon_stage', 'not_started')
         ),
         # Revision History (Page 30) from backend
         'revision_history': product.revision_history.all(),
