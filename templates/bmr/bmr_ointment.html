@@ -10296,7 +10296,7 @@
 
     {% elif fp_stage == 'spv_submitted' and user_role == 'qa' %}
 
-    <form method="POST" action="{% url 'dashboards:phase_form' phase_execution.id %}" id="fpReconQaForm">{% csrf_token %}</form>
+    <form method="POST" action="{% url 'dashboards:phase_form' fp_recon_execution_id|default:phase_execution.id %}" id="fpReconQaForm">{% csrf_token %}</form>
 
     <div style="margin-top:6px;display:flex;justify-content:flex-end;">
 
@@ -10310,7 +10310,7 @@
 
     {% elif fp_stage == 'qa_approved' and user_role == 'production_manager' %}
 
-    <form method="POST" action="{% url 'dashboards:phase_form' phase_execution.id %}" id="fpReconPmForm">{% csrf_token %}</form>
+    <form method="POST" action="{% url 'dashboards:phase_form' fp_recon_execution_id|default:phase_execution.id %}" id="fpReconPmForm">{% csrf_token %}</form>
 
     <div style="margin-top:6px;display:flex;justify-content:flex-end;">
 

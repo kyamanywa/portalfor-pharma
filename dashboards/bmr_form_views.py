@@ -143,6 +143,7 @@ QA_PHASE_SPECIFIC_MODES = frozenset({
     'bulk_packing',
     'secondary_packaging',
     'packaging_material_release',
+    'final_qa',
 })
 
 QA_GENERIC_MODE_PHASES = frozenset({
@@ -152,7 +153,6 @@ QA_GENERIC_MODE_PHASES = frozenset({
     'post_compression_qc',
     'post_mixing_qc',
     'post_blending_qc',
-    'final_qa',
     'finished_goods_store',
     'raw_material_release',
     'compression',
@@ -1476,11 +1476,33 @@ def phase_form_view(request, phase_execution_id):
     # dispensing) was left in_progress after its form was filled and a later
     # phase (for example compression) was opened through an older route.
     # Keep the earlier record visible for audit, but do not allow more edits.
-    later_phase_active = BatchPhaseExecution.objects.filter(
+    later_phases = BatchPhaseExecution.objects.filter(
         bmr=bmr,
         status='in_progress',
         phase__phase_order__gt=phase_execution.phase.phase_order,
+    )
+    # The Finished Product Reconciliation (Page 28) is completed after the
+    # ending LC, so it must stay open while Final QA is already running.
+    _recon_open_during_final_qa = (
+        phase_name == 'secondary_packaging'
+        and ((phase_execution.phase_data or {}).get('secondary_sections', {})
+             .get('section_statuses', {}).get('sec_fp_recon') != 'completed')
+    )
+    if _recon_open_during_final_qa:
+        later_phases = later_phases.exclude(phase__phase_name='final_qa')
+    later_phase_active = later_phases.exists()
+
+    _post_action = request.POST.get('action', '') if request.method == 'POST' else ''
+    _final_qa_running = _recon_open_during_final_qa and BatchPhaseExecution.objects.filter(
+        bmr=bmr, status='in_progress', phase__phase_name='final_qa',
     ).exists()
+    if (
+        _final_qa_running
+        and request.method == 'POST'
+        and not _post_action.startswith('fp_recon_')
+        and _post_action != 'save_draft_section_secondary_sec_fp_recon'
+    ):
+        later_phase_active = True
 
     if later_phase_active and request.method == 'POST':
         messages.warning(
@@ -6620,6 +6642,7 @@ def phase_form_view(request, phase_execution_id):
         'all_secondary_sections_complete': all_secondary_sections_complete(existing_data, product_type=getattr(product, 'product_type', None)),
         'secondary_sections_data': existing_data.get('secondary_sections', {}),
         'sec_fp_recon_unlocked': _sec_fp_recon_unlocked,
+        'fp_recon_execution_id': (_secondary_execution or phase_execution).id,
         # Ointment mixing sections
         'mixing_section_statuses': get_mixing_section_statuses(existing_data),
         'MIXING_SECTIONS': MIXING_SECTIONS,
